@@ -225,3 +225,139 @@ body {
     gap: 10px;
   }
 }
+
+/* Panel de control: robots */
+.robot-card {
+  background: #f4f6fb;
+  border: 1px solid rgba(44, 62, 80, 0.08);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.robot-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: #2c3e50;
+}
+
+.robot-card-meta {
+  font-size: 0.78rem;
+  color: #667;
+  margin-top: 4px;
+}
+
+.status-pill {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.status-active {
+  background: #e3f7ec;
+  color: #1f8a4c;
+}
+
+.status-idle {
+  background: #fff3d6;
+  color: #96690a;
+}
+
+.status-charging {
+  background: #e4edff;
+  color: #2f5fd0;
+}
+
+.battery {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(44, 62, 80, 0.12);
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.battery-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4CAF50 0%, #8bc34a 100%);
+  transition: width 0.4s ease;
+}
+
+.panel-section {
+  margin-top: 14px;
+}
+
+.panel-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #667;
+  margin-bottom: 8px;
+}
+
+.panel-hint {
+  font-size: 0.82rem;
+  color: #667;
+  margin-bottom: 10px;
+}
+
+.robot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.robot-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(44, 62, 80, 0.1);
+  background: #fff;
+  color: #2c3e50;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.robot-item:hover {
+  border-color: rgba(102, 126, 234, 0.6);
+}
+
+.robot-item.is-selected {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: transparent;
+  color: #fff;
+}
+
+.robot-item-meta {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.speed-range {
+  width: 100%;
+  accent-color: #667eea;
+}
+
+.panel-controls {
+  position: static;
+  transform: none;
+  margin-top: 16px;
+  padding: 10px;
+  background: #f4f6fb;
+  box-shadow: none;
+  border-radius: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
