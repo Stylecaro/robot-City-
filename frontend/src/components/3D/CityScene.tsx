@@ -12,6 +12,12 @@ import { ROBOT_TYPES, useAppStore, type Robot } from '../../store/AppStore';
 const BUILDING_COLORS = ['#16233f', '#1b2b4a', '#132a45', '#1d2340', '#20304f', '#101f38'];
 const CITY_RADIUS = 38;
 
+// Los robots se dibujan ampliados y con un área de clic todavía mayor que su
+// cuerpo, para poder seleccionarlos sin apuntar al píxel exacto.
+const ROBOT_SCALE = 1.9;
+const ROBOT_BASE_Y = 1.55;
+const ROBOT_HIT_RADIUS = 2.2;
+
 interface BuildingData {
   x: number;
   z: number;
@@ -161,7 +167,8 @@ const Robot3D: React.FC<{ robot: Robot; selected: boolean; onSelect: (id: string
           : '#3ddc84';
 
   useLayoutEffect(() => {
-    groupRef.current?.position.set(...robot.position);
+    const [x, , z] = robot.position;
+    groupRef.current?.position.set(x, ROBOT_BASE_Y, z);
   }, [robot.position]);
 
   useFrame((state, delta) => {
@@ -188,7 +195,7 @@ const Robot3D: React.FC<{ robot: Robot; selected: boolean; onSelect: (id: string
       group.rotation.y = -heading.current + Math.PI / 2;
     }
 
-    group.position.y = 0.9 + Math.sin(clock * 2.4 + speed.current) * 0.06;
+    group.position.y = ROBOT_BASE_Y + Math.sin(clock * 2.4 + speed.current) * 0.08;
   });
 
   return (
@@ -198,29 +205,43 @@ const Robot3D: React.FC<{ robot: Robot; selected: boolean; onSelect: (id: string
         event.stopPropagation();
         onSelect(robot.id);
       }}
+      onPointerOver={() => {
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = 'default';
+      }}
     >
-      <mesh castShadow>
-        <capsuleGeometry args={[0.3, 1, 4, 10]} />
-        <meshStandardMaterial color="#e8f4ff" metalness={0.6} roughness={0.3} />
+      {/* Área de clic: invisible pero mucho más grande que el robot */}
+      <mesh position={[0, 1.1, 0]}>
+        <sphereGeometry args={[ROBOT_HIT_RADIUS, 10, 10]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      <mesh position={[0, 0.8, 0]} castShadow>
-        <sphereGeometry args={[0.26, 16, 16]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.7} />
-      </mesh>
+      <group scale={ROBOT_SCALE}>
+        <mesh castShadow>
+          <capsuleGeometry args={[0.3, 1, 4, 12]} />
+          <meshStandardMaterial color="#e8f4ff" metalness={0.75} roughness={0.22} />
+        </mesh>
 
-      <mesh position={[0, 1.16, 0]}>
-        <sphereGeometry args={[0.07, 8, 8]} />
-        <meshBasicMaterial color={statusColor} />
-      </mesh>
+        <mesh position={[0, 0.8, 0]} castShadow>
+          <sphereGeometry args={[0.26, 20, 20]} />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.9} roughness={0.25} />
+        </mesh>
+
+        <mesh position={[0, 1.16, 0]}>
+          <sphereGeometry args={[0.08, 10, 10]} />
+          <meshBasicMaterial color={statusColor} />
+        </mesh>
+      </group>
 
       {selected && (
         <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.85, 0]}>
-            <ringGeometry args={[0.85, 1.05, 40]} />
-            <meshBasicMaterial color={color} transparent opacity={0.8} side={THREE.DoubleSide} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -ROBOT_BASE_Y + 0.04, 0]}>
+            <ringGeometry args={[1.35, 1.6, 44]} />
+            <meshBasicMaterial color={color} transparent opacity={0.85} side={THREE.DoubleSide} />
           </mesh>
-          <Html position={[0, 1.9, 0]} center distanceFactor={14} style={{ pointerEvents: 'none' }}>
+          <Html position={[0, 3.1, 0]} center distanceFactor={16} style={{ pointerEvents: 'none' }}>
             <div className="robot-3d-label">
               <strong>{robot.id}</strong>
               <span>{label}</span>
@@ -318,8 +339,8 @@ const CityScene: React.FC = () => {
         position={[24, 34, 18]}
         intensity={1.1}
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
         shadow-camera-left={-60}
         shadow-camera-right={60}
         shadow-camera-top={60}

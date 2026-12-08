@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
+import * as THREE from 'three';
 import { Suspense } from 'react';
 import CityScene from './components/3D/CityScene';
 import UIOverlay from './components/UI/UIOverlay';
@@ -60,11 +61,14 @@ const App: React.FC = () => {
                 far: 1000
               }}
               shadows
-              gl={{ antialias: true, alpha: false }}
+              dpr={[1, 2]}
+              gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
               onCreated={({ gl }) => {
-                gl.setClearColor('#87CEEB'); // Color de cielo
+                gl.setClearColor('#0a0a1a');
                 gl.shadowMap.enabled = true;
                 gl.shadowMap.type = 2; // PCFSoftShadowMap
+                gl.toneMapping = THREE.ACESFilmicToneMapping;
+                gl.toneMappingExposure = 1.15;
               }}
             >
               <Suspense fallback={<LoadingScreen progress={90} />}>
