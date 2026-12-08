@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { ROBOT_TYPES, useAppStore, type Robot } from '../../store/AppStore';
+import PostFX from './PostFX';
 
 /**
  * Escena 3D de la Ciudad Robot: terreno, edificios con contorno neón,
@@ -120,7 +121,7 @@ const CentralTower: React.FC = () => {
         <meshStandardMaterial
           color="#00d4ff"
           emissive="#0055aa"
-          emissiveIntensity={0.9}
+          emissiveIntensity={0.45}
           transparent
           opacity={0.92}
           metalness={0.4}
@@ -364,6 +365,8 @@ const CityScene: React.FC = () => {
 
       <CentralTower />
       <Robots />
+
+      <PostFX />
     </>
   );
 };
