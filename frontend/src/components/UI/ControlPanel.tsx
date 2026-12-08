@@ -1,5 +1,6 @@
 import React from 'react';
 import { ROBOT_TYPES, useAppStore, type RobotStatus } from '../../store/AppStore';
+import BrainChipPanel from './BrainChipPanel';
 
 const STATUS_LABELS: Record<RobotStatus, string> = {
   activo: 'Activo',
@@ -62,6 +63,8 @@ const ControlPanel: React.FC = () => {
               style={{ width: `${selectedRobot.energy}%` }}
             />
           </div>
+
+          <BrainChipPanel robot={selectedRobot} />
 
           <div className="robot-card__actions">
             <button

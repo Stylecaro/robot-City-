@@ -463,6 +463,85 @@
   margin-top: 12px;
 }
 
+/* Chip cerebral del robot */
+.brain-chip {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brain-chip__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--city-muted);
+}
+
+.brain-chip__model {
+  color: #9fefff;
+  letter-spacing: 0.06em;
+}
+
+.brain-chip__row {
+  display: grid;
+  grid-template-columns: 70px 1fr 30px 22px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.7rem;
+}
+
+.brain-chip__task {
+  color: var(--city-ink);
+  white-space: nowrap;
+}
+
+.brain-chip__bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.brain-chip__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00d4ff, #7ff0b2);
+  transition: width 0.3s ease;
+}
+
+.brain-chip__value {
+  font-size: 0.66rem;
+  color: var(--city-muted);
+  text-align: right;
+}
+
+.brain-chip__train {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 212, 255, 0.45);
+  background: rgba(0, 212, 255, 0.14);
+  color: #9fefff;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.brain-chip__train:hover:not(:disabled) {
+  background: rgba(0, 212, 255, 0.3);
+}
+
+.brain-chip__train:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* Etiquetas 3D */
 .city-core-label {
   padding: 4px 10px;

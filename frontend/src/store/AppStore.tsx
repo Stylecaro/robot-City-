@@ -23,12 +23,31 @@ export const ROBOT_TYPES = {
 
 export type RobotType = keyof typeof ROBOT_TYPES;
 
+// Tareas que el chip cerebral puede aprender, cada una por separado.
+export const TASK_TYPES = {
+  patrullaje: { label: 'Patrullaje' },
+  reparacion: { label: 'Reparación' },
+  logistica: { label: 'Logística' },
+  analisis: { label: 'Análisis' },
+} as const;
+
+export type TaskType = keyof typeof TASK_TYPES;
+
+export type TaskSkills = Record<TaskType, number>;
+
+export interface BrainChip {
+  model: string;
+  level: number;
+  skills: TaskSkills;
+}
+
 export interface Robot {
   id: string;
   type: RobotType;
   status: RobotStatus;
   energy: number;
   position: [number, number, number];
+  chip: BrainChip;
 }
 
 export interface CityStats {
@@ -56,6 +75,7 @@ interface AppStoreActions {
   setConnection: (status: ConnectionStatus) => void;
   deployRobot: () => void;
   sendRobotCommand: (id: string, command: RobotCommand) => void;
+  trainRobot: (id: string, task: TaskType) => void;
 }
 
 const ROBOT_TYPE_KEYS = Object.keys(ROBOT_TYPES) as RobotType[];
@@ -70,12 +90,32 @@ const ROBOT_STATUSES: RobotStatus[] = [
 
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
+const TASK_KEYS = Object.keys(TASK_TYPES) as TaskType[];
+const CHIP_MODELS = ['NX-1', 'NX-2', 'NX-3', 'NX-4'];
+
+const chipLevel = (skills: TaskSkills) =>
+  Math.min(5, 1 + Math.floor(TASK_KEYS.reduce((total, task) => total + skills[task], 0) / TASK_KEYS.length / 20));
+
+const createChip = (): BrainChip => {
+  const skills = TASK_KEYS.reduce((acc, task) => {
+    acc[task] = Math.round(randomBetween(5, 40));
+    return acc;
+  }, {} as TaskSkills);
+
+  return {
+    model: CHIP_MODELS[Math.floor(Math.random() * CHIP_MODELS.length)],
+    level: chipLevel(skills),
+    skills,
+  };
+};
+
 const createRobot = (index: number, status?: RobotStatus): Robot => ({
   id: `RBT-${String(index).padStart(3, '0')}`,
   type: ROBOT_TYPE_KEYS[Math.floor(Math.random() * ROBOT_TYPE_KEYS.length)],
   status: status ?? ROBOT_STATUSES[Math.floor(Math.random() * ROBOT_STATUSES.length)],
   energy: Math.round(randomBetween(35, 100)),
   position: [randomBetween(-34, 34), 0.9, randomBetween(-34, 34)],
+  chip: createChip(),
 });
 
 let state: AppStoreState = {
@@ -121,6 +161,18 @@ const actions: AppStoreActions = {
         if (command === 'patrullar') return { ...robot, status: 'patrullando' };
         if (command === 'detener') return { ...robot, status: 'activo' };
         return { ...robot, status: 'activo', energy: 100 };
+      }),
+    });
+  },
+  trainRobot: (id, task) => {
+    setState({
+      robots: state.robots.map((robot) => {
+        if (robot.id !== id) return robot;
+        const skills = {
+          ...robot.chip.skills,
+          [task]: Math.min(100, robot.chip.skills[task] + Math.round(randomBetween(6, 14))),
+        };
+        return { ...robot, chip: { ...robot.chip, skills, level: chipLevel(skills) } };
       }),
     });
   },
