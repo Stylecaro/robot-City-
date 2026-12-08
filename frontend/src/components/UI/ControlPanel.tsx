@@ -19,10 +19,34 @@ const ControlPanel: React.FC = () => {
   const timeOfDay = useAppStore((state) => state.timeOfDay);
   const toggleTimeOfDay = useAppStore((state) => state.toggleTimeOfDay);
 
+  const showControlPanel = useAppStore((state) => state.showControlPanel);
+  const toggleControlPanel = useAppStore((state) => state.toggleControlPanel);
+
   const selected = robots.find((robot) => robot.id === selectedRobotId) ?? null;
+
+  if (!showControlPanel) {
+    return (
+      <button
+        type="button"
+        className="panel-toggle panel-toggle-right"
+        onClick={toggleControlPanel}
+        title="Mostrar centro de control"
+      >
+        ☰ Control
+      </button>
+    );
+  }
 
   return (
     <div className="side-panel fade-in">
+      <button
+        type="button"
+        className="panel-close"
+        onClick={toggleControlPanel}
+        aria-label="Ocultar panel de control"
+      >
+        ×
+      </button>
       <h3>Centro de Control</h3>
 
       {selected ? (

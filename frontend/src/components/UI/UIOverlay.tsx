@@ -16,7 +16,7 @@ const UIOverlay: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       {children}
 
       <div className="scene-hint">
-        Arrastra para orbitar · Rueda para acercar · Clic en un robot para seleccionarlo
+        Arrastra para orbitar · Rueda para acercar · Toca un robot para ver su información
       </div>
     </div>
   );

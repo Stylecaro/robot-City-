@@ -12,14 +12,37 @@ const SystemMonitor: React.FC = () => {
   const metrics = useAppStore((state) => state.metrics);
   const robots = useAppStore((state) => state.robots);
   const timeOfDay = useAppStore((state) => state.timeOfDay);
+  const showMonitor = useAppStore((state) => state.showMonitor);
+  const toggleMonitor = useAppStore((state) => state.toggleMonitor);
 
   const charging = robots.filter((robot) => robot.status === 'charging').length;
   const averageBattery = Math.round(
     robots.reduce((total, robot) => total + robot.battery, 0) / Math.max(robots.length, 1),
   );
 
+  if (!showMonitor) {
+    return (
+      <button
+        type="button"
+        className="panel-toggle panel-toggle-left"
+        onClick={toggleMonitor}
+        title="Mostrar telemetría"
+      >
+        ◉ Telemetría
+      </button>
+    );
+  }
+
   return (
     <div className="system-info fade-in">
+      <button
+        type="button"
+        className="panel-close"
+        onClick={toggleMonitor}
+        aria-label="Ocultar telemetría"
+      >
+        ×
+      </button>
       <h4>◉ SISTEMA CIUDAD ROBOT</h4>
       <div className="metric">
         <span>Robots activos</span>

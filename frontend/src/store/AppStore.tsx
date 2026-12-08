@@ -26,10 +26,14 @@ interface AppState {
   speed: number;
   timeOfDay: 'day' | 'night';
   metrics: CityMetrics;
+  showMonitor: boolean;
+  showControlPanel: boolean;
   selectRobot: (id: string | null) => void;
   togglePause: () => void;
   setSpeed: (speed: number) => void;
   toggleTimeOfDay: () => void;
+  toggleMonitor: () => void;
+  toggleControlPanel: () => void;
   tick: () => void;
 }
 
@@ -63,11 +67,15 @@ export const useAppStore = create<AppState>((set) => ({
     temperature: 22,
     efficiency: 91,
   },
+  showMonitor: true,
+  showControlPanel: true,
   selectRobot: (id) => set({ selectedRobotId: id }),
   togglePause: () => set((state) => ({ paused: !state.paused })),
   setSpeed: (speed) => set({ speed }),
   toggleTimeOfDay: () =>
     set((state) => ({ timeOfDay: state.timeOfDay === 'day' ? 'night' : 'day' })),
+  toggleMonitor: () => set((state) => ({ showMonitor: !state.showMonitor })),
+  toggleControlPanel: () => set((state) => ({ showControlPanel: !state.showControlPanel })),
   tick: () =>
     set((state) => {
       const robots = state.robots.map((robot) => {

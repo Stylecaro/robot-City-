@@ -1,8 +1,14 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { OrbitControls, Sky, Stars } from '@react-three/drei';
+import { Html, OrbitControls, Sky, Stars } from '@react-three/drei';
 import * as THREE from 'three';
-import { useAppStore } from '../../store/AppStore';
+import { useAppStore, type RobotData } from '../../store/AppStore';
+
+const STATUS_LABEL: Record<RobotData['status'], string> = {
+  active: 'Activo',
+  idle: 'En espera',
+  charging: 'Cargando',
+};
 
 const BLOCK = 16;
 const AVENUE = 8;
@@ -171,13 +177,36 @@ const TrafficLight: React.FC<{ position: [number, number, number]; offset: numbe
   );
 };
 
-const Robot: React.FC<{ index: number; id: string; active: boolean }> = ({ index, id, active }) => {
+const Robot: React.FC<{ index: number; robot: RobotData }> = ({ index, robot }) => {
+  const { id, name, battery, status } = robot;
+  const active = status === 'active';
   const group = useRef<THREE.Group>(null);
+  const pulse = useRef<THREE.Mesh>(null);
+  const pulseState = useRef({ running: false, elapsed: 0 });
+  const [infoVisible, setInfoVisible] = useState(false);
+  const infoTimer = useRef<number | null>(null);
   const selected = useAppStore((state) => state.selectedRobotId === id);
   const selectRobot = useAppStore((state) => state.selectRobot);
   const paused = useAppStore((state) => state.paused);
   const speed = useAppStore((state) => state.speed);
   const elapsed = useRef(index * 2.4);
+
+  // Reacción visual al tocar el robot: anillo que se expande y ficha flotante.
+  const handleSelect = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    selectRobot(id);
+    pulseState.current = { running: true, elapsed: 0 };
+    setInfoVisible(true);
+    if (infoTimer.current !== null) window.clearTimeout(infoTimer.current);
+    infoTimer.current = window.setTimeout(() => setInfoVisible(false), 4500);
+  };
+
+  useEffect(
+    () => () => {
+      if (infoTimer.current !== null) window.clearTimeout(infoTimer.current);
+    },
+    [],
+  );
 
   const alongX = index % 4 < 2;
   const lane = index % 2 === 0 ? 2.6 : -2.6;
@@ -205,14 +234,30 @@ const Robot: React.FC<{ index: number; id: string; active: boolean }> = ({ index
 
     // Balanceo al caminar
     node.position.y = Math.abs(Math.sin(state.clock.elapsedTime * 4 + index)) * 0.08;
+
+    // Anillo de reacción al hacer clic o tocar
+    const ring = pulse.current;
+    if (ring) {
+      if (pulseState.current.running) {
+        pulseState.current.elapsed += delta;
+        const progress = Math.min(pulseState.current.elapsed / 0.9, 1);
+        pulse.current.scale.setScalar(1 + progress * 2.4);
+        (pulse.current.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - progress);
+        if (progress >= 1) pulseState.current.running = false;
+      }
+      pulse.current.visible = pulseState.current.running;
+    }
   });
 
   return (
     <group
       ref={group}
-      onClick={(event) => {
-        event.stopPropagation();
-        selectRobot(id);
+      onClick={handleSelect}
+      onPointerOver={() => {
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = 'auto';
       }}
     >
       {/* Piernas */}
@@ -253,6 +298,22 @@ const Robot: React.FC<{ index: number; id: string; active: boolean }> = ({ index
           <ringGeometry args={[0.75, 0.95, 32]} />
           <meshBasicMaterial color="#00e5ff" transparent opacity={0.85} side={THREE.DoubleSide} />
         </mesh>
+      )}
+      {/* Anillo de reacción al tocar el robot */}
+      <mesh ref={pulse} position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
+        <ringGeometry args={[0.8, 1, 40]} />
+        <meshBasicMaterial color="#2ee6a8" transparent opacity={0.9} side={THREE.DoubleSide} depthWrite={false} />
+      </mesh>
+      {/* Ficha flotante con información básica */}
+      {infoVisible && (
+        <Html center position={[0, 3.15, 0]} distanceFactor={16} zIndexRange={[20, 0]}>
+          <div className="robot-badge">
+            <strong>{name}</strong>
+            <span>
+              {id} · {STATUS_LABEL[status]} · {battery}%
+            </span>
+          </div>
+        </Html>
       )}
     </group>
   );
@@ -364,7 +425,7 @@ const CityScene: React.FC = () => {
       ))}
 
       {robots.map((robot, index) => (
-        <Robot key={robot.id} index={index} id={robot.id} active={robot.status === 'active'} />
+        <Robot key={robot.id} index={index} robot={robot} />
       ))}
 
       {[0, 1, 2, 3].map((index) => (
