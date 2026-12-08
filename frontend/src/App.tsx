@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Suspense } from 'react';
+import * as THREE from 'three';
 import CityScene from './components/3D/CityScene';
 import UIOverlay from './components/UI/UIOverlay';
 import SystemMonitor from './components/UI/SystemMonitor';
@@ -53,18 +54,20 @@ const App: React.FC = () => {
           {/* Escena 3D principal */}
           <div className="canvas-container">
             <Canvas
-              camera={{ 
-                position: [10, 15, 10], 
-                fov: 60,
+              dpr={[1, 2]}
+              camera={{
+                position: [22, 18, 22],
+                fov: 50,
                 near: 0.1,
-                far: 1000
+                far: 1200
               }}
-              shadows
-              gl={{ antialias: true, alpha: false }}
-              onCreated={({ gl }) => {
-                gl.setClearColor('#87CEEB'); // Color de cielo
-                gl.shadowMap.enabled = true;
-                gl.shadowMap.type = 2; // PCFSoftShadowMap
+              shadows="soft"
+              gl={{
+                antialias: true,
+                alpha: false,
+                powerPreference: 'high-performance',
+                toneMapping: THREE.ACESFilmicToneMapping,
+                toneMappingExposure: 1.1
               }}
             >
               <Suspense fallback={<LoadingScreen progress={90} />}>

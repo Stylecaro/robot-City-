@@ -1,11 +1,12 @@
 import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { OrbitControls, Sky, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { useAppStore } from '../../store/AppStore';
 
-const BLOCK = 14;
-const AVENUE = 7;
+const BLOCK = 16;
+const AVENUE = 8;
+const BUILDING_SIZE = 5.4;
 
 const BUILDING_COLORS = ['#5b6ee1', '#7c5cff', '#3ba7c4', '#e16b5b', '#8bc34a', '#c9a227', '#8e9bb3'];
 
@@ -16,15 +17,13 @@ interface BuildingSpec {
   color: string;
 }
 
-/** Genera la manzana de edificios de forma determinista (misma ciudad en cada carga). */
+/**
+ * Distribuye los edificios en filas ordenadas: cada manzana recibe una o dos
+ * torres alineadas a la cuadrícula, con alturas deterministas.
+ */
 function useBuildings(): BuildingSpec[] {
   return useMemo(() => {
     const list: BuildingSpec[] = [];
-    let seed = 7;
-    const random = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
 
     for (let gx = -3; gx <= 3; gx += 1) {
       for (let gz = -3; gz <= 3; gz += 1) {
@@ -33,24 +32,26 @@ function useBuildings(): BuildingSpec[] {
 
         const centerX = gx * BLOCK;
         const centerZ = gz * BLOCK;
-        const count = 1 + Math.floor(random() * 2);
+        const seed = Math.abs(gx * 7 + gz * 13);
+        const twin = seed % 3 !== 0;
+        const heightA = 8 + (seed % 5) * 5;
+        const heightB = 6 + (seed % 4) * 4;
 
-        for (let i = 0; i < count; i += 1) {
-          const width = 4 + random() * 4;
-          const depth = 4 + random() * 4;
-          const height = 6 + random() * 22;
+        const slots = twin
+          ? [
+              { x: centerX - 3.6, z: centerZ, height: heightA },
+              { x: centerX + 3.6, z: centerZ, height: heightB },
+            ]
+          : [{ x: centerX, z: centerZ, height: heightA + 6 }];
 
+        slots.forEach((slot, index) => {
           list.push({
-            key: `b-${gx}-${gz}-${i}`,
-            position: [
-              centerX + (random() - 0.5) * 6,
-              height / 2,
-              centerZ + (random() - 0.5) * 6,
-            ],
-            size: [width, height, depth],
-            color: BUILDING_COLORS[Math.floor(random() * BUILDING_COLORS.length)],
+            key: `b-${gx}-${gz}-${index}`,
+            position: [slot.x, slot.height / 2, slot.z],
+            size: [BUILDING_SIZE, slot.height, BUILDING_SIZE],
+            color: BUILDING_COLORS[(seed + index) % BUILDING_COLORS.length],
           });
-        }
+        });
       }
     }
 
@@ -58,20 +59,29 @@ function useBuildings(): BuildingSpec[] {
   }, []);
 }
 
-const Buildings: React.FC = () => {
+const Buildings: React.FC<{ isNight: boolean }> = ({ isNight }) => {
   const buildings = useBuildings();
 
   return (
     <group>
       {buildings.map((building) => (
-        <mesh key={building.key} position={building.position} castShadow receiveShadow>
-          <boxGeometry args={building.size} />
-          <meshStandardMaterial
-            color={building.color}
-            roughness={0.7}
-            metalness={0.2}
-          />
-        </mesh>
+        <group key={building.key} position={building.position}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={building.size} />
+            <meshStandardMaterial
+              color={building.color}
+              emissive={isNight ? '#ffb457' : '#000000'}
+              emissiveIntensity={isNight ? 0.25 : 0}
+              roughness={0.55}
+              metalness={0.2}
+            />
+          </mesh>
+          {/* Remate en la azotea */}
+          <mesh position={[0, building.size[1] / 2 + 0.5, 0]} castShadow>
+            <boxGeometry args={[BUILDING_SIZE * 0.45, 1, BUILDING_SIZE * 0.45]} />
+            <meshStandardMaterial color="#3d4661" metalness={0.4} roughness={0.6} />
+          </mesh>
+        </group>
       ))}
     </group>
   );
@@ -98,8 +108,8 @@ const Sidewalks: React.FC<{ isNight: boolean }> = ({ isNight }) => {
           rotation={[-Math.PI / 2, 0, 0]}
           receiveShadow
         >
-          <planeGeometry args={[BLOCK - 4, BLOCK - 4]} />
-          <meshStandardMaterial color={isNight ? '#1b2438' : '#9aa5bb'} roughness={0.95} />
+          <planeGeometry args={[BLOCK - 3, BLOCK - 3]} />
+          <meshStandardMaterial color={isNight ? '#1b2438' : '#aab4c6'} roughness={0.95} />
         </mesh>
       ))}
     </group>
@@ -107,12 +117,14 @@ const Sidewalks: React.FC<{ isNight: boolean }> = ({ isNight }) => {
 };
 
 const Streets: React.FC<{ isNight: boolean }> = ({ isNight }) => {
+  const asphalt = isNight ? '#0d1220' : '#39415a';
+
   return (
     <group>
       {/* Avenidas principales */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[120, AVENUE]} />
-        <meshStandardMaterial color={isNight ? '#0d1220' : '#2b3345'} roughness={1} />
+        <planeGeometry args={[130, AVENUE]} />
+        <meshStandardMaterial color={asphalt} roughness={1} />
       </mesh>
       <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[AVENUE, 120]} />
@@ -140,7 +152,9 @@ const TrafficLight: React.FC<{ position: [number, number, number]; offset: numbe
   useFrame((state) => {
     if (!light.current) return;
     const phase = Math.floor((state.clock.elapsedTime + offset) / 3) % 3;
-    light.current.color.set(phase === 0 ? '#ff3b30' : phase === 1 ? '#ffcc00' : '#34c759');
+    const color = phase === 0 ? '#ff3b30' : phase === 1 ? '#ffcc00' : '#34c759';
+    light.current.color.set(color);
+    light.current.emissive.set(color);
   });
 
   return (
@@ -157,11 +171,7 @@ const TrafficLight: React.FC<{ position: [number, number, number]; offset: numbe
   );
 };
 
-const Robot: React.FC<{ index: number; name: string; id: string; active: boolean }> = ({
-  index,
-  id,
-  active,
-}) => {
+const Robot: React.FC<{ index: number; id: string; active: boolean }> = ({ index, id, active }) => {
   const group = useRef<THREE.Group>(null);
   const selected = useAppStore((state) => state.selectedRobotId === id);
   const selectRobot = useAppStore((state) => state.selectRobot);
@@ -170,9 +180,9 @@ const Robot: React.FC<{ index: number; name: string; id: string; active: boolean
   const elapsed = useRef(index * 2.4);
 
   const alongX = index % 4 < 2;
-  const lane = index % 2 === 0 ? 2.4 : -2.4;
+  const lane = index % 2 === 0 ? 2.6 : -2.6;
   const velocity = 2 + (index % 3) * 0.7;
-  const span = 44;
+  const span = 48;
 
   useFrame((state, delta) => {
     const node = group.current;
@@ -302,36 +312,47 @@ const CityScene: React.FC = () => {
 
   return (
     <>
-      <color attach="background" args={[isNight ? '#070b18' : '#87CEEB']} />
-      <fog attach="fog" args={[isNight ? '#070b18' : '#a9d6ef', 70, 190]} />
+      {isNight ? (
+        <>
+          <color attach="background" args={['#070b18']} />
+          <Stars radius={220} depth={60} count={1800} factor={4} fade speed={0.6} />
+        </>
+      ) : (
+        <Sky distance={800} sunPosition={[60, 55, -70]} turbidity={6} rayleigh={1.4} mieCoefficient={0.004} />
+      )}
+      <fog attach="fog" args={[isNight ? '#0a1020' : '#cfe3f2', 100, 260]} />
 
-      <ambientLight intensity={isNight ? 0.35 : 0.75} color={isNight ? '#7f9cff' : '#ffffff'} />
+      <ambientLight intensity={isNight ? 0.4 : 0.65} color={isNight ? '#8fa8ff' : '#ffffff'} />
       <hemisphereLight
-        intensity={isNight ? 0.25 : 0.5}
-        color={isNight ? '#2b3a6b' : '#cfe8ff'}
-        groundColor={isNight ? '#0a0f1e' : '#4b5675'}
+        intensity={isNight ? 0.3 : 0.6}
+        color={isNight ? '#33406b' : '#dceaff'}
+        groundColor={isNight ? '#0a0f1e' : '#7d879c'}
       />
       <directionalLight
-        position={[28, 42, 18]}
-        intensity={isNight ? 0.4 : 1.6}
-        color={isNight ? '#8fb0ff' : '#fff6e0'}
+        position={[40, 60, 25]}
+        intensity={isNight ? 0.5 : 2.1}
+        color={isNight ? '#9db6ff' : '#fff4e2'}
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-left={-70}
+        shadow-camera-right={70}
+        shadow-camera-top={70}
+        shadow-camera-bottom={-70}
+        shadow-camera-near={1}
+        shadow-camera-far={220}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
       />
 
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-        onClick={() => selectRobot(null)}
-      >
-        <planeGeometry args={[220, 220]} />
-        <meshStandardMaterial color={isNight ? '#121a2e' : '#7f8aa3'} roughness={1} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow onClick={() => selectRobot(null)}>
+        <planeGeometry args={[260, 260]} />
+        <meshStandardMaterial color={isNight ? '#101728' : '#8b95a8'} roughness={1} />
       </mesh>
 
       <Streets isNight={isNight} />
       <Sidewalks isNight={isNight} />
-      <Buildings />
+      <Buildings isNight={isNight} />
 
       {[
         [-AVENUE / 2 - 2, 0, -AVENUE / 2 - 2],
@@ -343,13 +364,7 @@ const CityScene: React.FC = () => {
       ))}
 
       {robots.map((robot, index) => (
-        <Robot
-          key={robot.id}
-          index={index}
-          id={robot.id}
-          name={robot.name}
-          active={robot.status === 'active'}
-        />
+        <Robot key={robot.id} index={index} id={robot.id} active={robot.status === 'active'} />
       ))}
 
       {[0, 1, 2, 3].map((index) => (
