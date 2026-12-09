@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { ROBOT_TYPES, useAppStore, type Robot } from '../../store/AppStore';
+import { ROBOT_TYPES, useAppStore, type Robot, type TaskSkills, type TaskType } from '../../store/AppStore';
 import PostFX from './PostFX';
 
 /**
@@ -18,6 +18,20 @@ const CITY_RADIUS = 38;
 const ROBOT_SCALE = 1.9;
 const ROBOT_BASE_Y = 1.55;
 const ROBOT_HIT_RADIUS = 2.2;
+
+// El cerebro del robot brilla con el color de la tarea que mejor ha aprendido.
+const TASK_COLORS: Record<TaskType, string> = {
+  patrullaje: '#00d4ff',
+  reparacion: '#ffb020',
+  logistica: '#9d7bff',
+  analisis: '#3ddc84',
+};
+
+const dominantTask = (skills: TaskSkills): TaskType =>
+  (Object.keys(skills) as TaskType[]).reduce(
+    (best, task) => (skills[task] > skills[best] ? task : best),
+    'patrullaje' as TaskType,
+  );
 
 interface BuildingData {
   x: number;
@@ -156,8 +170,11 @@ const Robot3D: React.FC<{ robot: Robot; selected: boolean; onSelect: (id: string
   const groupRef = useRef<THREE.Group>(null);
   const heading = useRef(Math.random() * Math.PI * 2);
   const speed = useRef(1.4 + Math.random() * 1.6);
+  const brainRef = useRef<THREE.Group>(null);
+  const brainMaterial = useRef<THREE.MeshStandardMaterial>(null);
 
   const { color, label } = ROBOT_TYPES[robot.type];
+  const brainColor = TASK_COLORS[dominantTask(robot.chip.skills)];
   const statusColor =
     robot.status === 'patrullando'
       ? '#ffd166'
@@ -197,6 +214,15 @@ const Robot3D: React.FC<{ robot: Robot; selected: boolean; onSelect: (id: string
     }
 
     group.position.y = ROBOT_BASE_Y + Math.sin(clock * 2.4 + speed.current) * 0.08;
+
+    // El cerebro gira despacio y late como un núcleo cognitivo activo.
+    if (brainRef.current) {
+      brainRef.current.rotation.y += delta * 0.9;
+      brainRef.current.rotation.x += delta * 0.35;
+    }
+    if (brainMaterial.current) {
+      brainMaterial.current.emissiveIntensity = 1.1 + Math.sin(clock * 3 + speed.current) * 0.35;
+    }
   });
 
   return (
@@ -234,6 +260,26 @@ const Robot3D: React.FC<{ robot: Robot; selected: boolean; onSelect: (id: string
           <sphereGeometry args={[0.08, 10, 10]} />
           <meshBasicMaterial color={statusColor} />
         </mesh>
+
+        {/* Cerebro: núcleo cognitivo del chip, brilla con su tarea dominante */}
+        <group ref={brainRef} position={[0, 1.62, 0]}>
+          <mesh>
+            <icosahedronGeometry args={[0.3, 1]} />
+            <meshStandardMaterial
+              ref={brainMaterial}
+              color={brainColor}
+              emissive={brainColor}
+              emissiveIntensity={1.2}
+              roughness={0.3}
+              transparent
+              opacity={0.92}
+            />
+          </mesh>
+          <mesh scale={1.4}>
+            <icosahedronGeometry args={[0.3, 0]} />
+            <meshBasicMaterial color={brainColor} wireframe transparent opacity={0.5} />
+          </mesh>
+        </group>
       </group>
 
       {selected && (
@@ -242,11 +288,14 @@ const Robot3D: React.FC<{ robot: Robot; selected: boolean; onSelect: (id: string
             <ringGeometry args={[1.35, 1.6, 44]} />
             <meshBasicMaterial color={color} transparent opacity={0.85} side={THREE.DoubleSide} />
           </mesh>
-          <Html position={[0, 3.1, 0]} center distanceFactor={16} style={{ pointerEvents: 'none' }}>
+          <Html position={[0, 4, 0]} center distanceFactor={16} style={{ pointerEvents: 'none' }}>
             <div className="robot-3d-label">
               <strong>{robot.id}</strong>
               <span>{label}</span>
               <span>{robot.energy}% energía</span>
+              <span>
+                Chip {robot.chip.model} · Nv {robot.chip.level}
+              </span>
             </div>
           </Html>
         </>
