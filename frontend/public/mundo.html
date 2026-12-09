@@ -453,17 +453,21 @@
     <div class="info-panel floating">
         <div class="info-title">🏙️ Ciudad Robot Activa</div>
         <div class="info-text">
-            Cada robot trabaja, aprende y guarda su progreso. Haz clic en un robot
-            (o en la lista inferior) para acercarte y ver su nivel, sus tareas y lo
-            que ha aprendido para hacer la ciudad más eficiente.
+            Cada edificio es un centro de datos digital donde se almacena la
+            información que los robots generan al trabajar. Haz clic en un robot
+            (o en la lista inferior) para ver su nivel, sus tareas y su memoria guardada.
         </div>
     </div>
 
     <!-- Stats Panel -->
     <div class="stats-panel">
         <div class="stat-item">
-            <span class="stat-label">Edificios:</span>
+            <span class="stat-label">Centros de datos:</span>
             <span class="stat-value" id="building-count">25</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Datos guardados:</span>
+            <span class="stat-value" id="data-count">0</span>
         </div>
         <div class="stat-item">
             <span class="stat-label">Robots:</span>
@@ -614,13 +618,13 @@
                 gridHelper.material.opacity = 0.3;
                 this.scene.add(gridHelper);
 
-                // Building types and colors
+                // Cada zona es un centro de datos digital que almacena información
                 const buildingTypes = [
-                    { color: 0x00d4ff, name: 'Manufacturing', height: [8, 15] },
-                    { color: 0x4ecdc4, name: 'Research', height: [10, 20] },
-                    { color: 0xff6b35, name: 'Energy', height: [6, 12] },
-                    { color: 0xa55eea, name: 'AI Center', height: [15, 25] },
-                    { color: 0xff4757, name: 'Security', height: [5, 10] }
+                    { color: 0x00d4ff, name: 'Centro de Datos Norte', height: [8, 15] },
+                    { color: 0x4ecdc4, name: 'Centro de Datos Sur', height: [10, 20] },
+                    { color: 0xff6b35, name: 'Réplica de Datos', height: [6, 12] },
+                    { color: 0xa55eea, name: 'Núcleo de Almacenamiento', height: [15, 25] },
+                    { color: 0xff4757, name: 'Archivo Histórico', height: [5, 10] }
                 ];
 
                 // Create buildings in zones
@@ -672,38 +676,72 @@
                 const glow = new THREE.Mesh(glowGeometry, glowMaterial);
                 building.add(glow);
 
-                // Add windows
-                this.addWindows(building, width, height, depth, type.color);
+                // Paneles de servidores, LEDs de estado y antena de datos
+                const lights = this.addDataCenterDetails(building, width, height, depth, type.color);
 
-                building.userData = { type: type.name, originalY: height / 2 };
+                building.userData = { type: type.name, originalY: height / 2, lights: lights };
                 return building;
             }
 
-            addWindows(building, width, height, depth, color) {
-                const windowGeometry = new THREE.PlaneGeometry(0.3, 0.3);
-                const windowMaterial = new THREE.MeshBasicMaterial({
-                    color: color,
-                    transparent: true,
-                    opacity: 0.8,
-                    emissive: color,
-                    emissiveIntensity: 0.3
+            addDataCenterDetails(building, width, height, depth, color) {
+                const lights = [];
+                const panelHeight = height * 0.7;
+                const panelWidth = Math.min(width * 0.7, 2.2);
+
+                // Paneles de datos en cada fachada
+                [
+                    { x: 0, z: depth / 2 + 0.06, rotation: 0 },
+                    { x: 0, z: -depth / 2 - 0.06, rotation: Math.PI },
+                    { x: width / 2 + 0.06, z: 0, rotation: Math.PI / 2 },
+                    { x: -width / 2 - 0.06, z: 0, rotation: -Math.PI / 2 }
+                ].forEach((face) => {
+                    const panel = new THREE.Mesh(
+                        new THREE.PlaneGeometry(panelWidth, panelHeight),
+                        new THREE.MeshBasicMaterial({
+                            color: color,
+                            transparent: true,
+                            opacity: 0.55
+                        })
+                    );
+                    panel.position.set(face.x, 0, face.z);
+                    panel.rotation.y = face.rotation;
+                    building.add(panel);
+                    lights.push(panel);
                 });
 
-                // Front and back windows
-                for (let y = 1; y < height - 1; y += 2) {
-                    for (let x = -width/2 + 1; x < width/2; x += 1.5) {
-                        if (Math.random() > 0.3) { // Random window placement
-                            const window1 = new THREE.Mesh(windowGeometry, windowMaterial);
-                            window1.position.set(x, y - height/2, depth/2 + 0.01);
-                            building.add(window1);
-
-                            const window2 = new THREE.Mesh(windowGeometry, windowMaterial);
-                            window2.position.set(x, y - height/2, -depth/2 - 0.01);
-                            window2.rotation.y = Math.PI;
-                            building.add(window2);
-                        }
-                    }
+                // LEDs de actividad de almacenamiento
+                const ledGeometry = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+                for (let i = 0; i < 6; i++) {
+                    const led = new THREE.Mesh(ledGeometry, new THREE.MeshBasicMaterial({
+                        color: 0x7ee7ff,
+                        transparent: true,
+                        opacity: 0.8
+                    }));
+                    led.position.set(
+                        (Math.random() - 0.5) * width * 0.8,
+                        (Math.random() - 0.5) * height * 0.7,
+                        depth / 2 + 0.14
+                    );
+                    building.add(led);
+                    lights.push(led);
                 }
+
+                // Antena de transmisión de datos en la azotea
+                const antenna = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6),
+                    new THREE.MeshBasicMaterial({ color: color })
+                );
+                antenna.position.y = height / 2 + 0.8;
+                building.add(antenna);
+
+                const beacon = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: color })
+                );
+                beacon.position.y = height / 2 + 1.6;
+                building.add(beacon);
+
+                return lights;
             }
 
             createCentralTower() {
@@ -1183,12 +1221,16 @@
                 requestAnimationFrame(() => this.animate());
                 const delta = Math.min(this.clock.getDelta(), 0.1);
 
-                // Animate buildings (floating effect)
+                // Animate data centers (floating effect + storage activity)
                 this.buildings.forEach((building, index) => {
                     if (building.userData.type) {
                         const time = Date.now() * 0.001;
                         building.position.y = building.userData.originalY + 
                             Math.sin(time + index * 0.5) * 0.2;
+
+                        (building.userData.lights || []).forEach((light, lightIndex) => {
+                            light.material.opacity = 0.45 + Math.sin(time * 2 + index + lightIndex) * 0.3;
+                        });
                     }
                 });
 
@@ -1241,6 +1283,9 @@
             updateStats() {
                 document.getElementById('building-count').textContent = this.buildings.length;
                 document.getElementById('robot-count').textContent = this.robots.length;
+
+                const stored = this.robots.reduce((sum, r) => sum + r.userData.memory.length, 0);
+                document.getElementById('data-count').textContent = stored;
 
                 const avgLevel = this.robots.length
                     ? this.robots.reduce((sum, r) => sum + r.userData.level, 0) / this.robots.length
