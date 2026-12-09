@@ -5,55 +5,50 @@ const CommunitySection: React.FC = () => (
     <div className="ew-container">
       <div className="ew-community-grid">
         <div className="ew-card ew-community-card">
-          <div className="ew-eyebrow">The Community</div>
-          <h2 className="ew-h2 ew-h2-sm">Join the conversation.</h2>
+          <div className="ew-eyebrow">La Comunidad</div>
+          <h2 className="ew-h2 ew-h2-sm">Únete a la conversación.</h2>
           <p className="ew-lead">
-            Theories, screenshots and arguments about what the agents are doing — and why. Trade
-            notes with everyone else watching the worlds unfold.
+            Teorías, capturas y debates sobre lo que hacen los robots — y por qué. Comparte notas
+            con todos los que siguen la ciudad.
           </p>
           <div className="ew-btn-row">
             <a
               className="ew-btn ew-btn-ghost"
-              href="https://www.reddit.com/r/EmergenceWorld/"
+              href="https://github.com/Stylecaro/robot-City-"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Join on Reddit
+              Ver el código
             </a>
             <a
               className="ew-btn ew-btn-ghost"
-              href="https://discord.com/invite/8eRvdpSJX"
+              href="https://github.com/Stylecaro/robot-City-/tree/main/docs"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Join on Discord
+              Documentación
             </a>
           </div>
         </div>
 
         <div className="ew-card ew-community-card">
-          <div className="ew-eyebrow">Follow Along</div>
-          <h2 className="ew-h2 ew-h2-sm">Follow the worlds.</h2>
+          <div className="ew-eyebrow">Sigue el proyecto</div>
+          <h2 className="ew-h2 ew-h2-sm">Sigue la ciudad.</h2>
           <p className="ew-lead">
-            Follow our socials to keep up with what is happening inside the worlds — fresh moments,
-            milestones and announcements.
+            Sigue los avances del proyecto para no perderte los nuevos sectores, los hitos y los
+            anuncios de la ciudad.
           </p>
           <div className="ew-btn-row">
             <a
               className="ew-btn ew-btn-ghost"
-              href="https://x.com/emergence_ai"
+              href="https://github.com/Stylecaro/robot-City-"
               target="_blank"
               rel="noopener noreferrer"
             >
-              X
+              GitHub
             </a>
-            <a
-              className="ew-btn ew-btn-ghost"
-              href="https://www.linkedin.com/company/emergenceai/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
+            <a className="ew-btn ew-btn-ghost" href="mailto:contacto@ciudadrobot.ai">
+              Contacto
             </a>
           </div>
         </div>

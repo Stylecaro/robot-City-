@@ -5,11 +5,11 @@ const ResearchSection: React.FC = () => (
   <section className="ew-section" id="science">
     <div className="ew-container">
       <div className="ew-section-head">
-        <div className="ew-eyebrow">The Science</div>
-        <h2 className="ew-h2">Core Research Questions.</h2>
+        <div className="ew-eyebrow">La Ciencia</div>
+        <h2 className="ew-h2">Preguntas centrales.</h2>
         <p className="ew-lead">
-          The worlds are built to answer questions that traditional benchmarks cannot: long-horizon
-          autonomy, social dynamics and world-scale behavior.
+          La ciudad está diseñada para responder preguntas que un benchmark no puede: autonomía a
+          largo plazo, dinámica social y comportamiento a escala de ciudad.
         </p>
       </div>
 

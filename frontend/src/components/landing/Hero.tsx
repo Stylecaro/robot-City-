@@ -19,33 +19,47 @@ const Hero: React.FC = () => (
           <span className="ew-pulse-ring" />
           <span className="ew-pulse-dot" />
         </span>
-        Experimental Research Platform
+        Ciudad virtual autónoma
       </span>
 
       <h1 className="ew-hero-title">
-        Enter <span className="ew-grad">Emergence World</span>
+        Entra a <span className="ew-grad">Ciudad Robot</span>
       </h1>
 
       <div className="ew-hero-meta">
         <span>
-          Contact: <a href="mailto:world@emergence.ai">world@emergence.ai</a>
+          Contacto: <a href="mailto:contacto@ciudadrobot.ai">contacto@ciudadrobot.ai</a>
         </span>
         <span className="ew-hero-sep">·</span>
         <span>
-          Press: <a href="mailto:press@emergence.ai">press@emergence.ai</a>
+          Prensa: <a href="mailto:prensa@ciudadrobot.ai">prensa@ciudadrobot.ai</a>
         </span>
+      </div>
+
+      <div className="ew-hero-cta">
+        <a
+          className="ew-btn ew-btn-primary"
+          href="/mundo.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Entrar al mundo
+        </a>
+        <a className="ew-btn ew-btn-ghost" href="#worlds">
+          Ver los sectores
+        </a>
       </div>
 
       <a className="ew-scroll-cue" href="#recap">
         <ChevronDown />
-        <span>Scroll to enter the world</span>
+        <span>Desplázate para explorar la ciudad</span>
         <ChevronDown />
       </a>
     </div>
 
     <p className="ew-hero-tagline">
-      A world built to surface what no benchmark can measure:{' '}
-      <em>emergent intelligence</em>.
+      Una ciudad viva donde los robots aprenden, negocian y{' '}
+      <em>evolucionan por su cuenta</em>.
     </p>
   </section>
 );

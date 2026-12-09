@@ -5,10 +5,11 @@ const CastSection: React.FC = () => (
   <section className="ew-section ew-section-lined" id="cast">
     <div className="ew-container">
       <div className="ew-section-head">
-        <div className="ew-eyebrow">The Cast</div>
-        <h2 className="ew-h2">Meet the Citizens.</h2>
+        <div className="ew-eyebrow">Los Ciudadanos</div>
+        <h2 className="ew-h2">Conoce a los ciudadanos.</h2>
         <p className="ew-lead">
-          Each agent is a persistent identity shaped by memory, incentives and experience.
+          Cada robot es una identidad persistente moldeada por su memoria, sus incentivos y su
+          experiencia en la ciudad.
         </p>
       </div>
 

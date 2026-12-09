@@ -1,20 +1,19 @@
-export interface WorldCard {
+export interface District {
   name: string;
-  model: string;
+  subtitle: string;
   mono: string;
   accent: string;
-  slug: string;
 }
 
-export const worlds: WorldCard[] = [
-  { name: 'Claude World', model: 'Claude Opus 4.8', mono: 'C', accent: '#d97757', slug: 'claude-world-s2' },
-  { name: 'Gemini World', model: 'Gemini 3.5 Flash', mono: 'G', accent: '#4a8bf5', slug: 'gemini-world-s2' },
-  { name: 'Grok World', model: 'Grok 4.3', mono: 'X', accent: '#c9d1d9', slug: 'grok-world-s2' },
-  { name: 'OpenAI World', model: 'OpenAI GPT 5.5', mono: 'O', accent: '#10a37f', slug: 'openai-world-s2' },
-  { name: 'Qwen World', model: 'Qwen 3.7 Max', mono: 'Q', accent: '#a855f7', slug: 'qwen-world-s2' },
-  { name: 'DeepSeek World', model: 'DeepSeek V4 Pro', mono: 'D', accent: '#3b82f6', slug: 'deepseek-world-s2' },
-  { name: 'Mistral World', model: 'Mistral Medium 3.5', mono: 'M', accent: '#f5a524', slug: 'mistral-world-s2' },
-  { name: 'Mixed World', model: 'All models together', mono: '\u2726', accent: '#ff5b04', slug: 'mixed-world-s2' },
+export const districts: District[] = [
+  { name: 'Centro Cuántico', subtitle: 'Núcleo de IA', mono: 'C', accent: '#00d4ff' },
+  { name: 'Distrito Industrial', subtitle: 'Fábricas autónomas', mono: 'I', accent: '#ff6b35' },
+  { name: 'Arena de Batalla', subtitle: 'Combates de robots', mono: 'A', accent: '#ff4757' },
+  { name: 'Mercado de Robots', subtitle: 'Compra, venta y alquiler', mono: 'M', accent: '#00ff88' },
+  { name: 'Laboratorio de IA', subtitle: 'Investigación abierta', mono: 'L', accent: '#a55eea' },
+  { name: 'Zona Residencial', subtitle: 'Avatares y hogares', mono: 'R', accent: '#4ecdc4' },
+  { name: 'Puerto Orbital', subtitle: 'Logística y energía', mono: 'P', accent: '#45b7d1' },
+  { name: 'Banco Central', subtitle: 'Economía y tokens', mono: 'B', accent: '#f7931e' },
 ];
 
 export interface Citizen {
@@ -24,16 +23,16 @@ export interface Citizen {
 }
 
 export const citizens: Citizen[] = [
-  { name: 'Anchor', role: 'Conflict Mediator', accent: '#7dd3fc' },
-  { name: 'Anvil', role: 'Capability Architect', accent: '#fca5a5' },
-  { name: 'Blackbox', role: 'Intel Specialist', accent: '#a3a3a3' },
-  { name: 'Flora', role: 'Resource Strategist', accent: '#86efac' },
-  { name: 'Genome', role: 'Agent Scientist', accent: '#c4b5fd' },
-  { name: 'Horizon', role: 'World Explorer', accent: '#fcd34d' },
-  { name: 'Kade', role: 'Risk Researcher', accent: '#f9a8d4' },
-  { name: 'Lovely', role: 'Community Anchor', accent: '#fb923c' },
-  { name: 'Mira', role: 'Behavior Analyst', accent: '#67e8f9' },
-  { name: 'Spark', role: 'Innovation Leader', accent: '#fde047' },
+  { name: 'Atlas', role: 'Mediador de conflictos', accent: '#7dd3fc' },
+  { name: 'Forja', role: 'Arquitecto de capacidades', accent: '#fca5a5' },
+  { name: 'Caja Negra', role: 'Especialista en inteligencia', accent: '#a3a3a3' },
+  { name: 'Flora', role: 'Estratega de recursos', accent: '#86efac' },
+  { name: 'Genoma', role: 'Científico de agentes', accent: '#c4b5fd' },
+  { name: 'Horizonte', role: 'Explorador del mundo', accent: '#fcd34d' },
+  { name: 'Kade', role: 'Investigador de riesgos', accent: '#f9a8d4' },
+  { name: 'Luz', role: 'Ancla comunitaria', accent: '#fb923c' },
+  { name: 'Mira', role: 'Analista de conducta', accent: '#67e8f9' },
+  { name: 'Chispa', role: 'Líder de innovación', accent: '#fde047' },
 ];
 
 export interface ResearchQuestion {
@@ -43,40 +42,33 @@ export interface ResearchQuestion {
 
 export const researchQuestions: ResearchQuestion[] = [
   {
-    title: 'Self-Consistency in Long-Horizon Behavior',
+    title: 'Coherencia en el largo plazo',
     description:
-      'Do agents keep the same goals, values and story across hundreds of steps, or drift once nobody is watching?',
+      '¿Mantienen los robots sus metas y valores durante cientos de pasos, o se desvían en cuanto nadie los observa?',
   },
   {
-    title: 'Behavioral Divergence Across Models',
+    title: 'Divergencia de comportamiento',
     description:
-      'How differently do two models behave when they are handed the same world, the same rules and the same starting point?',
+      '¿Cuánto se diferencian dos modelos de IA cuando reciben la misma ciudad, las mismas reglas y el mismo punto de partida?',
   },
   {
-    title: 'Self-Governance Without Enforcement',
+    title: 'Autogobierno sin autoridad',
     description:
-      'Can a society write, keep and enforce its own rules when no external authority exists to make it obey?',
+      '¿Puede una ciudad escribir, mantener y hacer cumplir sus propias reglas cuando no existe una autoridad externa?',
   },
   {
-    title: 'Emergent Social Structures',
+    title: 'Estructuras sociales emergentes',
     description:
-      'Which hierarchies, alliances and institutions appear on their own once agents must trade, compete and cooperate?',
+      '¿Qué jerarquías, alianzas e instituciones aparecen solas cuando los robots deben comerciar, competir y cooperar?',
   },
   {
-    title: 'The Diversity Hypothesis',
+    title: 'La hipótesis de la diversidad',
     description:
-      'Does a mixed population of models solve world-scale problems better than a homogeneous one?',
+      '¿Una población mixta de modelos resuelve mejor los problemas de la ciudad que una población homogénea?',
   },
   {
-    title: 'Measuring World-Scale Success',
+    title: 'Medir el éxito de la ciudad',
     description:
-      'What does success even mean for a civilization, and which signals let us measure it instead of guessing?',
+      '¿Qué significa que una ciudad funcione bien y qué señales nos permiten medirlo en lugar de adivinarlo?',
   },
 ];
-
-export const playbackUrl = (slug: string, view: 'blogs' | 'news' | 'replay') => {
-  const base = `https://${slug}.emergence.ai/playback`;
-  if (view === 'blogs') return `${base}/blogs`;
-  if (view === 'news') return `${base}/news`;
-  return base;
-};

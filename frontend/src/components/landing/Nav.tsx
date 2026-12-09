@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 
-const LogoMark: React.FC = () => (
+const RobotMark: React.FC = () => (
   <svg className="ew-logo-mark" viewBox="0 0 32 32" aria-hidden="true">
-    <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2.4" />
-    <path d="M16 16 16 3" stroke="currentColor" strokeWidth="2.4" />
-    <path d="M16 16 27.3 22.5" stroke="currentColor" strokeWidth="2.4" />
-    <path d="M16 16 4.7 22.5" stroke="currentColor" strokeWidth="2.4" />
+    <rect x="7" y="10" width="18" height="15" rx="4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+    <circle cx="13" cy="17" r="1.9" fill="currentColor" />
+    <circle cx="19" cy="17" r="1.9" fill="currentColor" />
+    <path d="M16 10V6" stroke="currentColor" strokeWidth="2.2" />
+    <circle cx="16" cy="4.4" r="1.7" fill="currentColor" />
+    <path d="M4 17v4M28 17v4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 );
 
@@ -37,16 +39,16 @@ const Nav: React.FC = () => {
     <header className="ew-header">
       <a
         className="ew-announce"
-        href="https://vimeo.com/1226960745"
+        href="/mundo.html"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Watch the Season 2 recap"
+        aria-label="Entrar al metaverso de Ciudad Robot"
       >
         <span className="ew-announce-inner">
-          <span className="ew-announce-pill">Recap</span>
-          <span className="ew-announce-text">Emergence World Season 2 — recap is live</span>
+          <span className="ew-announce-pill">Nuevo</span>
+          <span className="ew-announce-text">Ciudad Robot — el metaverso ya está abierto</span>
           <span className="ew-announce-cta">
-            Watch now
+            Entrar ahora
             <ArrowRight />
           </span>
         </span>
@@ -55,30 +57,30 @@ const Nav: React.FC = () => {
       <nav className={`ew-nav${scrolled ? ' is-scrolled' : ''}`}>
         <div className="ew-container ew-nav-inner">
           <a className="ew-brand" href="#home">
-            <LogoMark />
-            <span>Emergence</span>
+            <RobotMark />
+            <span>Ciudad Robot</span>
           </a>
 
           <div className="ew-nav-links">
             <div className="ew-nav-item">
               <button type="button" className="ew-nav-link">
-                Simulations
+                Mundos
                 <Chevron />
               </button>
               <div className="ew-dropdown">
-                <a href="#worlds">Season 2 worlds</a>
-                <a href="#cast">Meet the citizens</a>
-                <a href="#recap">Season recap</a>
+                <a href="#worlds">Sectores de la ciudad</a>
+                <a href="#cast">Conoce a los ciudadanos</a>
+                <a href="#recap">Resumen de temporada</a>
               </div>
             </div>
             <div className="ew-nav-item">
               <button type="button" className="ew-nav-link">
-                Research
+                Investigación
                 <Chevron />
               </button>
               <div className="ew-dropdown">
-                <a href="#science">Core questions</a>
-                <a href="#community">Community</a>
+                <a href="#science">Preguntas centrales</a>
+                <a href="#community">Comunidad</a>
               </div>
             </div>
           </div>
@@ -86,18 +88,18 @@ const Nav: React.FC = () => {
           <div className="ew-nav-actions">
             <a
               className="ew-btn ew-btn-primary ew-btn-sm"
-              href="https://github.com"
+              href="/mundo.html"
               target="_blank"
               rel="noopener noreferrer"
             >
-              View GitHub
+              Entrar al mundo
             </a>
             <button
               type="button"
               className="ew-menu-toggle"
               onClick={() => setMobileOpen((open) => !open)}
               aria-expanded={mobileOpen}
-              aria-label="Toggle menu"
+              aria-label="Abrir menú"
             >
               <span />
               <span />
@@ -107,10 +109,11 @@ const Nav: React.FC = () => {
 
         {mobileOpen && (
           <div className="ew-mobile-menu">
-            <a href="#worlds" onClick={() => setMobileOpen(false)}>Season 2 worlds</a>
-            <a href="#cast" onClick={() => setMobileOpen(false)}>Meet the citizens</a>
-            <a href="#science" onClick={() => setMobileOpen(false)}>Research</a>
-            <a href="#community" onClick={() => setMobileOpen(false)}>Community</a>
+            <a href="#worlds" onClick={() => setMobileOpen(false)}>Sectores de la ciudad</a>
+            <a href="#cast" onClick={() => setMobileOpen(false)}>Ciudadanos</a>
+            <a href="#science" onClick={() => setMobileOpen(false)}>Investigación</a>
+            <a href="#community" onClick={() => setMobileOpen(false)}>Comunidad</a>
+            <a href="/mundo.html" target="_blank" rel="noopener noreferrer">Entrar al mundo</a>
           </div>
         )}
       </nav>

@@ -50,12 +50,12 @@ const buildFaces = (): Face[] => {
       const plaza = !road && !park && random() < 0.06;
 
       const ground = road
-        ? `hsl(215, 14%, ${11 + random() * 3}%)`
+        ? `hsl(220, 30%, ${8 + random() * 3}%)`
         : park
-          ? `hsl(${96 + random() * 14}, 24%, ${15 + random() * 4}%)`
+          ? `hsl(${150 + random() * 20}, 42%, ${15 + random() * 4}%)`
           : plaza
-            ? `hsl(34, 16%, ${22 + random() * 5}%)`
-            : `hsl(${38 + random() * 10}, 12%, ${18 + random() * 4}%)`;
+            ? `hsl(196, 40%, ${19 + random() * 5}%)`
+            : `hsl(${212 + random() * 12}, 24%, ${14 + random() * 4}%)`;
 
       faces.push({ points: toPoints(tile), fill: ground });
 
@@ -74,15 +74,15 @@ const buildFaces = (): Face[] => {
       const topTone = 58 + random() * 12;
       faces.push({
         points: toPoints([lift(north), lift(east), lift(south), lift(west)]),
-        fill: `hsl(${38 + random() * 8}, 26%, ${topTone}%)`,
+        fill: `hsl(${198 + random() * 12}, 22%, ${topTone}%)`,
       });
       faces.push({
         points: toPoints([east, south, lift(south), lift(east)]),
-        fill: `hsl(${34 + random() * 6}, 22%, ${36 + random() * 8}%)`,
+        fill: `hsl(${208 + random() * 8}, 26%, ${34 + random() * 8}%)`,
       });
       faces.push({
         points: toPoints([west, south, lift(south), lift(west)]),
-        fill: `hsl(${31 + random() * 6}, 20%, ${26 + random() * 7}%)`,
+        fill: `hsl(${214 + random() * 8}, 28%, ${21 + random() * 7}%)`,
       });
     }
   }
@@ -104,13 +104,13 @@ const IsometricCity: React.FC = () => {
     >
       <defs>
         <radialGradient id="ew-city-glow" cx="50%" cy="55%" r="55%">
-          <stop offset="0%" stopColor="#ff9a52" stopOpacity="0.5" />
-          <stop offset="55%" stopColor="#ff5b04" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#ff5b04" stopOpacity="0" />
+          <stop offset="0%" stopColor="#7ee7ff" stopOpacity="0.42" />
+          <stop offset="55%" stopColor="#00d4ff" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#00d4ff" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="ew-city-shade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#06080b" stopOpacity="0" />
-          <stop offset="100%" stopColor="#06080b" stopOpacity="0.85" />
+          <stop offset="0%" stopColor="#070a14" stopOpacity="0" />
+          <stop offset="100%" stopColor="#070a14" stopOpacity="0.85" />
         </linearGradient>
       </defs>
       <g>
