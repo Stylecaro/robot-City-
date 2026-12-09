@@ -1,19 +1,55 @@
-export interface District {
+export interface Robot {
   name: string;
-  subtitle: string;
+  role: string;
+  capabilities: string;
   mono: string;
   accent: string;
 }
 
-export const districts: District[] = [
-  { name: 'Centro Cuántico', subtitle: 'Núcleo de IA', mono: 'C', accent: '#00d4ff' },
-  { name: 'Distrito Industrial', subtitle: 'Fábricas autónomas', mono: 'I', accent: '#ff6b35' },
-  { name: 'Arena de Batalla', subtitle: 'Combates de robots', mono: 'A', accent: '#ff4757' },
-  { name: 'Mercado de Robots', subtitle: 'Compra, venta y alquiler', mono: 'M', accent: '#00ff88' },
-  { name: 'Laboratorio de IA', subtitle: 'Investigación abierta', mono: 'L', accent: '#a55eea' },
-  { name: 'Zona Residencial', subtitle: 'Avatares y hogares', mono: 'R', accent: '#4ecdc4' },
-  { name: 'Puerto Orbital', subtitle: 'Logística y energía', mono: 'P', accent: '#45b7d1' },
-  { name: 'Banco Central', subtitle: 'Economía y tokens', mono: 'B', accent: '#f7931e' },
+// Robots reales del proyecto (service-robots/)
+export const robots: Robot[] = [
+  {
+    name: 'MediBot',
+    role: 'Robot médico',
+    capabilities: 'Primeros auxilios · Diagnóstico · Reparto de medicación · Monitorización · Emergencias',
+    mono: 'M',
+    accent: '#ff6b81',
+  },
+  {
+    name: 'GuardBot',
+    role: 'Robot de seguridad',
+    capabilities: 'Patrulla · Vigilancia · Detección de amenazas · Control de accesos · Respuesta a incidentes',
+    mono: 'G',
+    accent: '#00d4ff',
+  },
+  {
+    name: 'TransportBot',
+    role: 'Robot de transporte',
+    capabilities: 'Pasajeros · Carga · Optimización de rutas · Gestión de tráfico',
+    mono: 'T',
+    accent: '#45b7d1',
+  },
+  {
+    name: 'ComercioBot',
+    role: 'Robot de comercio',
+    capabilities: 'Inventario · Atención al cliente · Pagos · Recomendación de productos',
+    mono: 'C',
+    accent: '#00ff88',
+  },
+  {
+    name: 'ConstrucciónBot',
+    role: 'Robot de construcción',
+    capabilities: 'Edificación · Demolición · Mantenimiento · Inspección · Transporte de materiales',
+    mono: 'B',
+    accent: '#ff6b35',
+  },
+  {
+    name: 'EducaciónBot',
+    role: 'Robot de educación',
+    capabilities: 'Tutoría · Currículo · Evaluación de alumnos · Recursos · Aprendizaje interactivo',
+    mono: 'E',
+    accent: '#a55eea',
+  },
 ];
 
 export interface Citizen {

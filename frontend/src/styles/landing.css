@@ -887,6 +887,13 @@ body {
   color: var(--ew-faint);
 }
 
+.ew-world-capabilities {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.66);
+}
+
 .ew-world-links {
   display: flex;
   flex-wrap: wrap;
