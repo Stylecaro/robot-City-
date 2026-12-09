@@ -76,35 +76,36 @@ export interface ResearchQuestion {
   description: string;
 }
 
+// Proyectos reales del sistema de investigación (research-system/)
 export const researchQuestions: ResearchQuestion[] = [
   {
-    title: 'Coherencia en el largo plazo',
+    title: 'Sistemas de IA autoadaptables',
     description:
-      '¿Mantienen los robots sus metas y valores durante cientos de pasos, o se desvían en cuanto nadie los observa?',
+      'Desarrollo de sistemas de IA que se adaptan automáticamente a nuevos entornos: algoritmos adaptativos, aprendizaje continuo y validación en entornos reales. Proyecto del Laboratorio de Inteligencia Artificial Avanzada.',
   },
   {
-    title: 'Divergencia de comportamiento',
+    title: 'Redes neuronales cuánticas',
     description:
-      '¿Cuánto se diferencian dos modelos de IA cuando reciben la misma ciudad, las mismas reglas y el mismo punto de partida?',
+      'Investigación en redes neuronales que utilizan computación cuántica: diseño de arquitecturas cuánticas, algoritmos de entrenamiento y comparación con los métodos clásicos.',
   },
   {
-    title: 'Autogobierno sin autoridad',
+    title: 'Robots colaborativos avanzados',
     description:
-      '¿Puede una ciudad escribir, mantener y hacer cumplir sus propias reglas cuando no existe una autoridad externa?',
+      'Robots que colaboran de forma natural con humanos: mejora de las interfaces humano-robot, comportamientos seguros y comunicación intuitiva.',
   },
   {
-    title: 'Estructuras sociales emergentes',
+    title: 'Nanomateriales inteligentes',
     description:
-      '¿Qué jerarquías, alianzas e instituciones aparecen solas cuando los robots deben comerciar, competir y cooperar?',
+      'Materiales a nanoescala con propiedades programables: síntesis de nanomateriales, programación de sus propiedades y aplicaciones en medicina.',
   },
   {
-    title: 'La hipótesis de la diversidad',
+    title: 'Neurofármacos y plasticidad sináptica',
     description:
-      '¿Una población mixta de modelos resuelve mejor los problemas de la ciudad que una población homogénea?',
+      'El Instituto de Neurociencias Avanzadas (BSL-2) estudia el impacto de nuevos neurofármacos en la plasticidad sináptica, midiendo eficacia, toxicidad y optimización de dosis.',
   },
   {
-    title: 'Medir el éxito de la ciudad',
+    title: 'Expresión génica en células cancerosas',
     description:
-      '¿Qué significa que una ciudad funcione bien y qué señales nos permiten medirlo en lugar de adivinarlo?',
+      'Estudio de los patrones de expresión génica en distintas líneas celulares de cáncer dentro del laboratorio de biología molecular.',
   },
 ];

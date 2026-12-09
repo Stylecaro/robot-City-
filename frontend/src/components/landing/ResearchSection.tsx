@@ -6,10 +6,11 @@ const ResearchSection: React.FC = () => (
     <div className="ew-container">
       <div className="ew-section-head">
         <div className="ew-eyebrow">La Ciencia</div>
-        <h2 className="ew-h2">Preguntas centrales.</h2>
+        <h2 className="ew-h2">Líneas de investigación.</h2>
         <p className="ew-lead">
-          La ciudad está diseñada para responder preguntas que un benchmark no puede: autonomía a
-          largo plazo, dinámica social y comportamiento a escala de ciudad.
+          Diez campos de investigación —IA, robótica, nanotecnología, computación cuántica,
+          biotecnología y más— con laboratorios propios, equipamiento especializado y proyectos que
+          avanzan por fases hasta el prototipo.
         </p>
       </div>
 
