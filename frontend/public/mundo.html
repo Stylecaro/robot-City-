@@ -255,6 +255,11 @@
             display: none;
         }
 
+        .data-panel {
+            left: 20px;
+            right: auto;
+        }
+
         .robot-panel-close {
             position: absolute;
             top: 8px;
@@ -454,8 +459,8 @@
         <div class="info-title">🏙️ Ciudad Robot Activa</div>
         <div class="info-text">
             Cada edificio es un centro de datos digital donde se almacena la
-            información que los robots generan al trabajar. Haz clic en un robot
-            (o en la lista inferior) para ver su nivel, sus tareas y su memoria guardada.
+            información que los robots generan al trabajar. Haz clic en un centro
+            de datos para ver lo que guarda, o en un robot para ver su progreso.
         </div>
     </div>
 
@@ -502,6 +507,21 @@
         </div>
     </div>
 
+    <!-- Data Center Panel -->
+    <div class="robot-panel data-panel" id="data-panel" hidden>
+        <button class="robot-panel-close" id="data-panel-close" title="Cerrar">×</button>
+        <div class="robot-panel-role">Centro de datos digital</div>
+        <h2 class="robot-panel-name" id="dp-name"></h2>
+        <div class="robot-panel-status" id="dp-status"></div>
+        <div class="rp-stats">
+            <div><span>Registros</span><strong id="dp-records">0</strong></div>
+            <div><span>Capacidad</span><strong id="dp-capacity">0 / 20</strong></div>
+            <div><span>Estado</span><strong id="dp-state">En línea</strong></div>
+        </div>
+        <div class="rp-memory-title">Información almacenada</div>
+        <ul class="rp-memory" id="dp-memory"></ul>
+    </div>
+
     <!-- Robot Dock -->
     <div class="robot-dock" id="robot-dock"></div>
 
@@ -518,6 +538,7 @@
 
         const CITY_ZONES = ['Centro Cuántico', 'Distrito Industrial', 'Arena de Batalla', 'Mercado de Robots', 'Laboratorio de IA'];
         const STORAGE_KEY = 'ciudad-robot-bots-v1';
+        const DATA_CAPACITY = 20;
 
         class CityViewer3D {
             constructor() {
@@ -535,7 +556,10 @@
                 this.lookAtPoint = new THREE.Vector3(0, 0, 0);
                 this.focusDistance = 8;
                 this.labels = {};
-                this.savedBots = this.loadState();
+                const savedState = this.loadState();
+                this.savedBots = savedState.bots || {};
+                this.savedDataCenters = savedState.dataCenters || {};
+                this.focusedData = null;
                 this.lastPanelUpdate = 0;
                 this.clock = new THREE.Clock();
                 this.init();
@@ -647,6 +671,8 @@
                 // Central tower (AI Core)
                 const centralTower = this.createCentralTower();
                 this.scene.add(centralTower);
+
+                this.distributeSavedMemory();
             }
 
             createBuilding(x, z, type) {
@@ -678,8 +704,16 @@
 
                 // Paneles de servidores, LEDs de estado y antena de datos
                 const lights = this.addDataCenterDetails(building, width, height, depth, type.color);
+                const id = this.buildings.length;
 
-                building.userData = { type: type.name, originalY: height / 2, lights: lights };
+                building.userData = {
+                    id: id,
+                    type: type.name,
+                    name: type.name + ' #' + (id + 1),
+                    originalY: height / 2,
+                    lights: lights,
+                    records: (this.savedDataCenters[id] || []).slice(-DATA_CAPACITY)
+                };
                 return building;
             }
 
@@ -921,7 +955,8 @@
                 const gained = 10 + Math.floor(Math.random() * 11);
                 d.xp += gained;
                 const zone = CITY_ZONES[Math.floor(Math.random() * CITY_ZONES.length)];
-                d.memory.push(`Tarea ${d.tasks}: ${d.task.toLowerCase()} en ${zone} (+${gained} XP)`);
+                const record = `Tarea ${d.tasks}: ${d.task.toLowerCase()} en ${zone} (+${gained} XP)`;
+                d.memory.push(record);
 
                 const needed = d.level * 100;
                 if (d.xp >= needed) {
@@ -933,6 +968,8 @@
                     d.memory = d.memory.slice(-20);
                 }
 
+                this.storeRecord(record);
+
                 this.saveState();
                 this.updateStats();
                 this.buildRobotDock();
@@ -940,6 +977,20 @@
                     this.updateRobotPanel();
                 }
                 this.pickTarget(robot);
+            }
+
+            storeRecord(record) {
+                if (this.buildings.length === 0) {
+                    return;
+                }
+                const center = this.buildings[Math.floor(Math.random() * this.buildings.length)];
+                center.userData.records.push(record);
+                if (center.userData.records.length > DATA_CAPACITY) {
+                    center.userData.records.shift();
+                }
+                if (this.focusedData === center) {
+                    this.updateDataPanel();
+                }
             }
 
             setupLighting() {
@@ -1038,11 +1089,24 @@
                         }
                         if (node) {
                             this.focusRobot(node.userData.botId);
+                            return;
+                        }
+                    }
+
+                    const centerHits = this.raycaster.intersectObjects(this.buildings, true);
+                    if (centerHits.length > 0) {
+                        let node = centerHits[0].object;
+                        while (node && node.userData.id === undefined) {
+                            node = node.parent;
+                        }
+                        if (node) {
+                            this.focusDataCenter(node);
                         }
                     }
                 });
 
                 document.getElementById('robot-panel-close').addEventListener('click', () => this.clearFocus());
+                document.getElementById('data-panel-close').addEventListener('click', () => this.clearFocus());
                 document.getElementById('rp-next').addEventListener('click', () => {
                     const index = this.robots.indexOf(this.focusedBot);
                     const next = this.robots[(index + 1) % this.robots.length];
@@ -1093,6 +1157,8 @@
                 }
                 this.focusedBot = robot;
                 robot.userData.ring.visible = true;
+                this.focusedData = null;
+                document.getElementById('data-panel').hidden = true;
                 this.focusDistance = 8;
                 document.getElementById('robot-panel').hidden = false;
                 this.updateRobotPanel();
@@ -1104,7 +1170,9 @@
                     this.focusedBot.userData.ring.visible = false;
                 }
                 this.focusedBot = null;
+                this.focusedData = null;
                 document.getElementById('robot-panel').hidden = true;
+                document.getElementById('data-panel').hidden = true;
                 this.buildRobotDock();
             }
 
@@ -1150,6 +1218,46 @@
                 }
             }
 
+            focusDataCenter(building) {
+                this.clearFocus();
+                this.focusedData = building;
+                document.getElementById('data-panel').hidden = false;
+                this.updateDataPanel();
+            }
+
+            updateDataPanel() {
+                const building = this.focusedData;
+                if (!building) {
+                    return;
+                }
+
+                const d = building.userData;
+                const name = document.getElementById('dp-name');
+                name.textContent = d.name;
+                name.style.color = '#00d4ff';
+                document.getElementById('dp-status').textContent =
+                    'Almacena la información que generan los robots';
+                document.getElementById('dp-records').textContent = d.records.length;
+                document.getElementById('dp-capacity').textContent =
+                    d.records.length + ' / ' + DATA_CAPACITY;
+                document.getElementById('dp-state').textContent = 'En línea';
+
+                const list = document.getElementById('dp-memory');
+                list.innerHTML = '';
+                const entries = d.records.slice(-5).reverse();
+                if (entries.length === 0) {
+                    const li = document.createElement('li');
+                    li.textContent = 'Sin registros todavía. Los robots guardarán aquí su información.';
+                    list.appendChild(li);
+                } else {
+                    entries.forEach((entry) => {
+                        const li = document.createElement('li');
+                        li.textContent = entry;
+                        list.appendChild(li);
+                    });
+                }
+            }
+
             updateLabels() {
                 const width = this.renderer.domElement.clientWidth;
                 const height = this.renderer.domElement.clientHeight;
@@ -1180,7 +1288,7 @@
                 try {
                     const raw = localStorage.getItem(STORAGE_KEY);
                     const parsed = raw ? JSON.parse(raw) : null;
-                    return (parsed && parsed.bots) || {};
+                    return parsed || {};
                 } catch (error) {
                     return {};
                 }
@@ -1198,14 +1306,36 @@
                             memory: d.memory
                         };
                     });
+                    const dataCenters = {};
+                    this.buildings.forEach((building) => {
+                        dataCenters[building.userData.id] = building.userData.records;
+                    });
                     localStorage.setItem(STORAGE_KEY, JSON.stringify({
                         bots: bots,
+                        dataCenters: dataCenters,
                         efficiency: this.getEfficiency(),
                         savedAt: new Date().toISOString()
                     }));
                 } catch (error) {
                     // Almacenamiento no disponible: la ciudad sigue funcionando en memoria
                 }
+            }
+
+            distributeSavedMemory() {
+                if (Object.keys(this.savedDataCenters).length > 0 || this.buildings.length === 0) {
+                    return;
+                }
+                let cursor = 0;
+                Object.values(this.savedBots).forEach((bot) => {
+                    (bot.memory || []).forEach((entry) => {
+                        const building = this.buildings[cursor % this.buildings.length];
+                        building.userData.records.push(entry);
+                        if (building.userData.records.length > DATA_CAPACITY) {
+                            building.userData.records.shift();
+                        }
+                        cursor += 1;
+                    });
+                });
             }
 
             getEfficiency() {
@@ -1284,7 +1414,7 @@
                 document.getElementById('building-count').textContent = this.buildings.length;
                 document.getElementById('robot-count').textContent = this.robots.length;
 
-                const stored = this.robots.reduce((sum, r) => sum + r.userData.memory.length, 0);
+                const stored = this.buildings.reduce((sum, b) => sum + b.userData.records.length, 0);
                 document.getElementById('data-count').textContent = stored;
 
                 const avgLevel = this.robots.length
