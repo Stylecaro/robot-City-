@@ -968,7 +968,7 @@
                     d.memory = d.memory.slice(-20);
                 }
 
-                this.storeRecord(record);
+                this.storeRecord(record, robot);
 
                 this.saveState();
                 this.updateStats();
@@ -979,11 +979,22 @@
                 this.pickTarget(robot);
             }
 
-            storeRecord(record) {
+            storeRecord(record, robot) {
                 if (this.buildings.length === 0) {
                     return;
                 }
-                const center = this.buildings[Math.floor(Math.random() * this.buildings.length)];
+                // El registro se guarda en el centro de datos más cercano al robot
+                let center = this.buildings[0];
+                let nearest = Infinity;
+                this.buildings.forEach((building) => {
+                    const dx = building.position.x - robot.position.x;
+                    const dz = building.position.z - robot.position.z;
+                    const distance = dx * dx + dz * dz;
+                    if (distance < nearest) {
+                        nearest = distance;
+                        center = building;
+                    }
+                });
                 center.userData.records.push(record);
                 if (center.userData.records.length > DATA_CAPACITY) {
                     center.userData.records.shift();
