@@ -23,7 +23,7 @@ const WorldsSection: React.FC = () => (
               style={{ ['--accent' as string]: robot.accent }}
               aria-hidden="true"
             >
-              <span>{robot.mono}</span>
+              <img src={robot.image} alt="" loading="lazy" />
             </div>
             <h3 className="ew-world-name">{robot.name}</h3>
             <p className="ew-world-model">{robot.role}</p>

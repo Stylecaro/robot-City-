@@ -4,6 +4,7 @@ export interface Robot {
   capabilities: string;
   mono: string;
   accent: string;
+  image: string;
 }
 
 // Robots reales del proyecto (service-robots/)
@@ -14,6 +15,7 @@ export const robots: Robot[] = [
     capabilities: 'Primeros auxilios · Diagnóstico · Reparto de medicación · Monitorización · Emergencias',
     mono: 'M',
     accent: '#ff6b81',
+    image: '/images/bots/medibot.webp',
   },
   {
     name: 'GuardBot',
@@ -21,6 +23,7 @@ export const robots: Robot[] = [
     capabilities: 'Patrulla · Vigilancia · Detección de amenazas · Control de accesos · Respuesta a incidentes',
     mono: 'G',
     accent: '#00d4ff',
+    image: '/images/bots/guardbot.webp',
   },
   {
     name: 'TransportBot',
@@ -28,6 +31,7 @@ export const robots: Robot[] = [
     capabilities: 'Pasajeros · Carga · Optimización de rutas · Gestión de tráfico',
     mono: 'T',
     accent: '#45b7d1',
+    image: '/images/bots/transportbot.webp',
   },
   {
     name: 'ComercioBot',
@@ -35,6 +39,7 @@ export const robots: Robot[] = [
     capabilities: 'Inventario · Atención al cliente · Pagos · Recomendación de productos',
     mono: 'C',
     accent: '#00ff88',
+    image: '/images/bots/comerciobot.webp',
   },
   {
     name: 'ConstrucciónBot',
@@ -42,6 +47,7 @@ export const robots: Robot[] = [
     capabilities: 'Edificación · Demolición · Mantenimiento · Inspección · Transporte de materiales',
     mono: 'B',
     accent: '#ff6b35',
+    image: '/images/bots/construccionbot.webp',
   },
   {
     name: 'EducaciónBot',
@@ -49,6 +55,7 @@ export const robots: Robot[] = [
     capabilities: 'Tutoría · Currículo · Evaluación de alumnos · Recursos · Aprendizaje interactivo',
     mono: 'E',
     accent: '#a55eea',
+    image: '/images/bots/educacionbot.webp',
   },
 ];
 

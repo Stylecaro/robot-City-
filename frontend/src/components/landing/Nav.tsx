@@ -1,14 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 const RobotMark: React.FC = () => (
-  <svg className="ew-logo-mark" viewBox="0 0 32 32" aria-hidden="true">
-    <rect x="7" y="10" width="18" height="15" rx="4" fill="none" stroke="currentColor" strokeWidth="2.2" />
-    <circle cx="13" cy="17" r="1.9" fill="currentColor" />
-    <circle cx="19" cy="17" r="1.9" fill="currentColor" />
-    <path d="M16 10V6" stroke="currentColor" strokeWidth="2.2" />
-    <circle cx="16" cy="4.4" r="1.7" fill="currentColor" />
-    <path d="M4 17v4M28 17v4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-  </svg>
+  <img className="ew-logo-mark" src="/images/logo.png" alt="" aria-hidden="true" />
 );
 
 const Chevron: React.FC = () => (
