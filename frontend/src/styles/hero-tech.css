@@ -1,0 +1,771 @@
+/* ------------------------------------------------------------------
+   Portada tecnológica — Ciudad Robot.
+   Nueva identidad para el inicio de la landing: consola HUD, rejilla en
+   perspectiva y tipografía técnica. Prefijo .ewx- para no colisionar con
+   los estilos del resto de la landing (.ew-).
+------------------------------------------------------------------ */
+
+.ewx-hero {
+  --ewx-cyan: #00d4ff;
+  --ewx-cyan-soft: #7ee7ff;
+  --ewx-violet: #a55eea;
+  --ewx-ink: #eaf2ff;
+  --ewx-dim: rgba(234, 242, 255, 0.62);
+  --ewx-hair: rgba(255, 255, 255, 0.1);
+
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  padding: 148px 0 128px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 82% 6%, rgba(0, 212, 255, 0.13), transparent 58%),
+    radial-gradient(90% 80% at 4% 96%, rgba(165, 94, 234, 0.15), transparent 62%),
+    #05070e;
+  color: var(--ewx-ink);
+}
+
+/* ---------- fondo ---------- */
+
+.ewx-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ewx-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+}
+
+.ewx-scanlines {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.028) 0px,
+    rgba(255, 255, 255, 0.028) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.7;
+}
+
+.ewx-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(72% 62% at 50% 42%, transparent 30%, rgba(5, 7, 14, 0.72) 100%),
+    linear-gradient(180deg, rgba(5, 7, 14, 0.72) 0%, transparent 22%, transparent 74%, rgba(5, 7, 14, 0.92) 100%);
+}
+
+/* ---------- marco HUD ---------- */
+
+.ewx-frame {
+  position: absolute;
+  inset: 26px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ewx-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(0, 212, 255, 0.45);
+}
+
+.ewx-corner-tl {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.ewx-corner-tr {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.ewx-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.ewx-corner-br {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.ewx-rail {
+  position: absolute;
+  top: 50%;
+  font-family: var(--ew-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: rgba(126, 231, 255, 0.34);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+}
+
+.ewx-rail-left {
+  left: 4px;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.ewx-rail-right {
+  right: 4px;
+}
+
+/* ---------- estructura ---------- */
+
+.ewx-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  align-items: center;
+  gap: clamp(32px, 4.5vw, 68px);
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.ewx-copy {
+  animation: ewx-rise 0.8s ease both;
+}
+
+@keyframes ewx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- badge ---------- */
+
+.ewx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px 7px 13px;
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  background: linear-gradient(100deg, rgba(0, 212, 255, 0.16), rgba(165, 94, 234, 0.1));
+  font-family: var(--ew-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #a8ecff;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+}
+
+.ewx-led {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ewx-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.14), 0 0 12px rgba(0, 212, 255, 0.9);
+  animation: ewx-led 2.6s ease-in-out infinite;
+}
+
+@keyframes ewx-led {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ---------- titular ---------- */
+
+.ewx-title {
+  margin-top: 24px;
+  font-family: var(--ew-display);
+  font-size: clamp(56px, 9.2vw, 122px);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
+
+.ewx-title-row {
+  display: block;
+  color: #f4f8ff;
+  text-shadow: 0 6px 40px rgba(0, 0, 0, 0.55);
+}
+
+.ewx-title-row-accent {
+  background: linear-gradient(100deg, #9cefff 0%, #00d4ff 34%, #7c8cff 68%, #a55eea 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 42px rgba(0, 212, 255, 0.32));
+}
+
+.ewx-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  font-family: var(--ew-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(126, 231, 255, 0.72);
+}
+
+.ewx-kicker::before {
+  content: "";
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ewx-cyan), rgba(0, 212, 255, 0));
+}
+
+.ewx-sub {
+  max-width: 46ch;
+  margin-top: 18px;
+  font-size: 16px;
+  line-height: 1.68;
+  color: var(--ewx-dim);
+}
+
+/* ---------- acciones ---------- */
+
+.ewx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.ewx-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 28px;
+  font-family: var(--ew-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease,
+    border-color 0.22s ease, color 0.22s ease;
+}
+
+.ewx-btn-primary {
+  background: linear-gradient(100deg, #00d4ff, #8ceaff);
+  color: #021019;
+  box-shadow: 0 12px 34px -10px rgba(0, 212, 255, 0.6);
+}
+
+.ewx-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 44px -10px rgba(0, 212, 255, 0.75);
+}
+
+.ewx-btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ewx-ink);
+}
+
+.ewx-btn-ghost:hover {
+  border-color: rgba(0, 212, 255, 0.55);
+  background: rgba(0, 212, 255, 0.1);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.ewx-arrow {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.22s ease;
+}
+
+.ewx-btn:hover .ewx-arrow {
+  transform: translateX(3px);
+}
+
+/* ---------- métricas ---------- */
+
+.ewx-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 46px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--ewx-hair);
+}
+
+.ewx-stat {
+  padding: 0 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ewx-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.ewx-stat dd {
+  font-family: var(--ew-mono);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #f4f8ff;
+}
+
+.ewx-stat dt {
+  margin-top: 6px;
+  font-family: var(--ew-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(234, 242, 255, 0.42);
+}
+
+/* ---------- consola ---------- */
+
+.ewx-console {
+  position: relative;
+  padding: 16px 18px 14px;
+  border: 1px solid rgba(0, 212, 255, 0.22);
+  background: linear-gradient(168deg, rgba(14, 24, 42, 0.94), rgba(6, 10, 20, 0.97));
+  box-shadow: 0 34px 90px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+  animation: ewx-rise 0.9s 0.12s ease both;
+}
+
+.ewx-console::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.75), transparent);
+}
+
+.ewx-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--ew-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(234, 242, 255, 0.5);
+}
+
+.ewx-console-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ewx-cyan);
+  letter-spacing: 0.16em;
+}
+
+.ewx-console-status .ewx-led {
+  width: 6px;
+  height: 6px;
+}
+
+/* visual del robot */
+
+.ewx-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 216px;
+  margin: 14px 0 12px;
+}
+
+.ewx-visual::before {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.3), rgba(165, 94, 234, 0.14) 52%, transparent 72%);
+  filter: blur(10px);
+}
+
+.ewx-ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ewx-ring-outer {
+  width: 214px;
+  height: 214px;
+  border: 1px dashed rgba(0, 212, 255, 0.3);
+  animation: ewx-spin 30s linear infinite;
+}
+
+.ewx-ring-inner {
+  width: 154px;
+  height: 154px;
+  border: 1px solid rgba(165, 94, 234, 0.26);
+  animation: ewx-spin 20s linear infinite reverse;
+}
+
+@keyframes ewx-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ewx-reticle {
+  position: absolute;
+  width: 244px;
+  height: 244px;
+  background-image: linear-gradient(rgba(126, 231, 255, 0.2), rgba(126, 231, 255, 0.2)),
+    linear-gradient(rgba(126, 231, 255, 0.2), rgba(126, 231, 255, 0.2));
+  background-size: 1px 100%, 100% 1px;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(circle, #000 0 40%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 0 40%, transparent 62%);
+}
+
+.ewx-bot {
+  position: relative;
+  z-index: 2;
+  height: 196px;
+  width: auto;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 26px rgba(0, 212, 255, 0.22));
+  animation: ewx-hover 6s ease-in-out infinite;
+}
+
+@keyframes ewx-hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.ewx-sweep {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200px;
+  height: 2px;
+  margin-left: -100px;
+  background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.9), transparent);
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.65);
+  animation: ewx-sweep 3.8s ease-in-out infinite;
+}
+
+@keyframes ewx-sweep {
+  0%, 100% { transform: translateY(-86px); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  50% { transform: translateY(86px); }
+}
+
+.ewx-visual-tag {
+  position: absolute;
+  bottom: 2px;
+  font-family: var(--ew-mono);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(126, 231, 255, 0.55);
+}
+
+/* lista de robots */
+
+.ewx-nodes {
+  display: grid;
+  gap: 2px;
+}
+
+.ewx-node {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ewx-node:hover {
+  background: rgba(0, 212, 255, 0.07);
+  border-color: rgba(0, 212, 255, 0.2);
+}
+
+.ewx-node-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent, #00d4ff);
+  box-shadow: 0 0 9px var(--accent, #00d4ff);
+}
+
+.ewx-node-main {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ewx-node-name {
+  font-family: var(--ew-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #f2f7ff;
+}
+
+.ewx-node-role {
+  overflow: hidden;
+  font-family: var(--ew-mono);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(234, 242, 255, 0.38);
+}
+
+.ewx-node-state {
+  font-family: var(--ew-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(0, 212, 255, 0.72);
+}
+
+/* pie de la consola */
+
+.ewx-console-foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--ew-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(234, 242, 255, 0.45);
+}
+
+.ewx-meter {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ewx-meter span {
+  display: block;
+  height: 100%;
+  width: 68%;
+  background: linear-gradient(90deg, #00d4ff, #a55eea);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.6);
+  animation: ewx-meter 5s ease-in-out infinite alternate;
+}
+
+@keyframes ewx-meter {
+  from { width: 46%; }
+  to { width: 82%; }
+}
+
+.ewx-console-val {
+  color: var(--ewx-cyan);
+}
+
+/* ---------- cinta inferior ---------- */
+
+.ewx-ticker {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-top: 1px solid rgba(0, 212, 255, 0.16);
+  background: rgba(4, 7, 14, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.ewx-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ewx-marquee 46s linear infinite;
+}
+
+.ewx-ticker-group {
+  display: flex;
+  gap: 46px;
+  padding: 11px 46px 11px 0;
+}
+
+.ewx-ticker-item {
+  position: relative;
+  font-family: var(--ew-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(126, 231, 255, 0.55);
+}
+
+.ewx-ticker-item::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -25px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 212, 255, 0.5);
+  transform: translateY(-50%);
+}
+
+@keyframes ewx-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- adaptación ---------- */
+
+@media (max-width: 1080px) {
+  .ewx-hero {
+    padding: 136px 0 128px;
+  }
+
+  .ewx-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding: 0 28px;
+  }
+
+  .ewx-console {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .ewx-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .ewx-hero {
+    min-height: 0;
+    padding: 128px 0 120px;
+  }
+
+  .ewx-inner {
+    padding: 0 20px;
+  }
+
+  .ewx-frame {
+    inset: 14px;
+  }
+
+  .ewx-corner {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ewx-title {
+    font-size: clamp(50px, 15vw, 84px);
+  }
+
+  .ewx-sub {
+    font-size: 15px;
+  }
+
+  .ewx-actions {
+    gap: 10px;
+  }
+
+  .ewx-btn {
+    flex: 1 1 auto;
+    padding: 15px 20px;
+    font-size: 10.5px;
+  }
+
+  .ewx-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 0;
+    margin-top: 34px;
+  }
+
+  .ewx-stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .ewx-visual {
+    height: 196px;
+  }
+
+  .ewx-bot {
+    height: 172px;
+  }
+
+  .ewx-ring-outer {
+    width: 188px;
+    height: 188px;
+  }
+
+  .ewx-ring-inner {
+    width: 138px;
+    height: 138px;
+  }
+
+  .ewx-reticle {
+    width: 214px;
+    height: 214px;
+  }
+
+  .ewx-node-role {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ewx-copy,
+  .ewx-console,
+  .ewx-bot,
+  .ewx-ring,
+  .ewx-sweep,
+  .ewx-led,
+  .ewx-meter span,
+  .ewx-ticker-track {
+    animation: none;
+  }
+}

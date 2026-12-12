@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏙️ Ciudad Robot Metaverso - Vista 3D</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+        
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.8);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .robot-icon {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            animation: pulse 2s infinite;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .control-group label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .control-slider {
+            width: 100px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #00d4ff;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+        
+        .viewer-container {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(0, 212, 255, 0.05) 0%, transparent 70%);
+        }
+        
+        .info-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            max-width: 300px;
+        }
+        
+        .info-title {
+            color: #00d4ff;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .stats-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            min-width: 200px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .stat-value {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+        
+        .city-viewer-full {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ---------- robots: etiquetas, panel y dock ---------- */
+        .robot-labels {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .robot-label {
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 2px 9px;
+            border: 1px solid rgba(0, 212, 255, 0.6);
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.72);
+            font-size: 11px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        .robot-dock {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px;
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.72);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            z-index: 60;
+        }
+
+        .robot-dock-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.85);
+            font: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .robot-dock-item:hover,
+        .robot-dock-item.active {
+            border-color: rgba(0, 212, 255, 0.6);
+            background: rgba(0, 212, 255, 0.14);
+            color: #fff;
+        }
+
+        .robot-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .robot-dock-level {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 11px;
+        }
+
+        .robot-panel {
+            position: fixed;
+            right: 20px;
+            top: 240px;
+            width: 310px;
+            max-height: calc(100vh - 280px);
+            overflow-y: auto;
+            padding: 1.1rem;
+            border: 1px solid rgba(0, 212, 255, 0.35);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.86);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            z-index: 70;
+        }
+
+        .robot-panel[hidden] {
+            display: none;
+        }
+
+        .data-panel {
+            left: 20px;
+            right: auto;
+        }
+
+        .robot-panel-close {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.3rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .robot-panel-close:hover {
+            color: #fff;
+        }
+
+        .robot-panel-role {
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .robot-panel-name {
+            margin: 4px 0 6px;
+            font-size: 1.35rem;
+        }
+
+        .robot-panel-status {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.78);
+            min-height: 2.2em;
+        }
+
+        .rp-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 14px 0 8px;
+            text-align: center;
+        }
+
+        .rp-stats span {
+            display: block;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .rp-stats strong {
+            font-size: 1.05rem;
+            color: #fff;
+        }
+
+        .rp-xpbar {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+
+        .rp-xpbar div {
+            height: 100%;
+            width: 0;
+            background: #00d4ff;
+            transition: width 0.4s ease;
+        }
+
+        .rp-memory-title {
+            margin: 16px 0 6px;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .rp-memory {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .rp-memory li {
+            padding: 6px 9px;
+            border-left: 2px solid rgba(0, 212, 255, 0.5);
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 4px;
+            font-size: 0.78rem;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .rp-actions {
+            margin-top: 14px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 720px) {
+            .robot-panel {
+                right: 12px;
+                left: 12px;
+                top: auto;
+                bottom: 90px;
+                width: auto;
+                max-height: 45vh;
+            }
+
+            .robot-dock {
+                bottom: 10px;
+                max-width: calc(100vw - 24px);
+            }
+
+            .robot-dock-name {
+                display: none;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 212, 255, 0.3);
+            border-top: 3px solid #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <img class="robot-icon" src="/images/logo.png" alt="Ciudad Robot" />
+            <span>Ciudad Robot Metaverso</span>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>Zoom</label>
+                <input type="range" class="control-slider" id="zoom-slider" min="1" max="10" value="5" title="Control de Zoom">
+            </div>
+            <div class="control-group">
+                <label>Rotación</label>
+                <input type="range" class="control-slider" id="rotation-slider" min="0" max="360" value="45" title="Control de Rotación">
+            </div>
+            <button class="btn" id="view-toggle">Vista Aérea</button>
+            <button class="btn" id="reset-btn">Reset</button>
+        </div>
+    </div>
+
+    <!-- 3D Viewer -->
+    <div class="viewer-container">
+        <div id="city-viewer" class="city-viewer-full"></div>
+        <div class="robot-labels" id="robot-labels"></div>
+        
+        <!-- Loading Screen -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>Cargando Ciudad Robot...</p>
+        </div>
+    </div>
+
+    <!-- Info Panel -->
+    <div class="info-panel floating">
+        <div class="info-title">🏙️ Ciudad Robot Activa</div>
+        <div class="info-text">
+            Cada edificio es un centro de datos digital donde se almacena la
+            información que los robots generan al trabajar. Haz clic en un centro
+            de datos para ver lo que guarda, o en un robot para ver su progreso.
+        </div>
+    </div>
+
+    <!-- Stats Panel -->
+    <div class="stats-panel">
+        <div class="stat-item">
+            <span class="stat-label">Centros de datos:</span>
+            <span class="stat-value" id="building-count">25</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Datos guardados:</span>
+            <span class="stat-value" id="data-count">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Robots:</span>
+            <span class="stat-value" id="robot-count">6</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Nivel medio:</span>
+            <span class="stat-value" id="avg-level">1.0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Eficiencia:</span>
+            <span class="stat-value" id="efficiency">86.5%</span>
+        </div>
+    </div>
+
+    <!-- Robot Panel -->
+    <div class="robot-panel" id="robot-panel" hidden>
+        <button class="robot-panel-close" id="robot-panel-close" title="Cerrar">×</button>
+        <div class="robot-panel-role" id="rp-role"></div>
+        <h2 class="robot-panel-name" id="rp-name"></h2>
+        <div class="robot-panel-status" id="rp-status"></div>
+        <div class="rp-stats">
+            <div><span>Nivel</span><strong id="rp-level">1</strong></div>
+            <div><span>Tareas</span><strong id="rp-tasks">0</strong></div>
+            <div><span>Aprendizaje</span><strong id="rp-xp">0%</strong></div>
+        </div>
+        <div class="rp-xpbar"><div id="rp-xpfill"></div></div>
+        <div class="rp-memory-title">Memoria aprendida</div>
+        <ul class="rp-memory" id="rp-memory"></ul>
+        <div class="rp-actions">
+            <button class="btn" id="rp-next">Siguiente robot</button>
+        </div>
+    </div>
+
+    <!-- Data Center Panel -->
+    <div class="robot-panel data-panel" id="data-panel" hidden>
+        <button class="robot-panel-close" id="data-panel-close" title="Cerrar">×</button>
+        <div class="robot-panel-role">Centro de datos digital</div>
+        <h2 class="robot-panel-name" id="dp-name"></h2>
+        <div class="robot-panel-status" id="dp-status"></div>
+        <div class="rp-stats">
+            <div><span>Registros</span><strong id="dp-records">0</strong></div>
+            <div><span>Capacidad</span><strong id="dp-capacity">0 / 20</strong></div>
+            <div><span>Estado</span><strong id="dp-state">En línea</strong></div>
+        </div>
+        <div class="rp-memory-title">Información almacenada</div>
+        <ul class="rp-memory" id="dp-memory"></ul>
+    </div>
+
+    <!-- Robot Dock -->
+    <div class="robot-dock" id="robot-dock"></div>
+
+    <script>
+        // Robots reales del proyecto (service-robots/)
+        const ROBOT_TYPES = [
+            { id: 'medibot', name: 'MediBot', role: 'Robot médico', color: 0xff6b81, task: 'Atender una emergencia', home: [-20, -20] },
+            { id: 'guardbot', name: 'GuardBot', role: 'Robot de seguridad', color: 0x00d4ff, task: 'Patrullar el sector', home: [20, -20] },
+            { id: 'transportbot', name: 'TransportBot', role: 'Robot de transporte', color: 0x45b7d1, task: 'Entregar carga', home: [-20, 0] },
+            { id: 'comerciobot', name: 'ComercioBot', role: 'Robot de comercio', color: 0x00ff88, task: 'Gestionar el inventario', home: [20, 0] },
+            { id: 'construccionbot', name: 'ConstrucciónBot', role: 'Robot de construcción', color: 0xff6b35, task: 'Reparar infraestructura', home: [-20, 20] },
+            { id: 'educacionbot', name: 'EducaciónBot', role: 'Robot de educación', color: 0xa55eea, task: 'Dar una clase', home: [20, 20] }
+        ];
+
+        const CITY_ZONES = ['Centro Cuántico', 'Distrito Industrial', 'Arena de Batalla', 'Mercado de Robots', 'Laboratorio de IA'];
+        const STORAGE_KEY = 'ciudad-robot-bots-v1';
+        const DATA_CAPACITY = 20;
+
+        class CityViewer3D {
+            constructor() {
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.buildings = [];
+                this.robots = [];
+                this.currentView = 'aerial';
+                this.raycaster = new THREE.Raycaster();
+                this.pointer = new THREE.Vector2();
+                this.focusedBot = null;
+                this.cameraGoal = null;
+                this.lookGoal = new THREE.Vector3(0, 0, 0);
+                this.lookAtPoint = new THREE.Vector3(0, 0, 0);
+                this.focusDistance = 8;
+                this.labels = {};
+                const savedState = this.loadState();
+                this.savedBots = savedState.bots || {};
+                this.savedDataCenters = savedState.dataCenters || {};
+                this.focusedData = null;
+                this.lastPanelUpdate = 0;
+                this.clock = new THREE.Clock();
+                this.init();
+            }
+
+            init() {
+                this.setupScene();
+                this.createCity();
+                this.createRobots();
+                this.setupLighting();
+                this.setupControls();
+                this.setupRobotInteraction();
+                this.updateStats();
+                this.animate();
+
+                // El progreso se guarda periódicamente y al salir
+                setInterval(() => this.saveState(), 5000);
+                window.addEventListener('pagehide', () => this.saveState());
+
+                // Hide loading screen
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                }, 2000);
+            }
+
+            setupScene() {
+                const container = document.getElementById('city-viewer');
+                
+                // Scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0f0f23);
+                this.scene.fog = new THREE.Fog(0x1a1a2e, 50, 200);
+
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(
+                    75, 
+                    container.offsetWidth / container.offsetHeight, 
+                    0.1, 
+                    1000
+                );
+                this.camera.position.set(30, 25, 30);
+                this.camera.lookAt(0, 0, 0);
+
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    alpha: true 
+                });
+                this.renderer.setSize(container.offsetWidth, container.offsetHeight);
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                this.renderer.setClearColor(0x0f0f23, 1);
+                
+                container.appendChild(this.renderer.domElement);
+
+                // Handle resize
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = container.offsetWidth / container.offsetHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(container.offsetWidth, container.offsetHeight);
+                });
+            }
+
+            createCity() {
+                // Ground plane
+                const groundGeometry = new THREE.PlaneGeometry(100, 100);
+                const groundMaterial = new THREE.MeshLambertMaterial({ 
+                    color: 0x1a1a2e,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+                ground.rotation.x = -Math.PI / 2;
+                ground.receiveShadow = true;
+                this.scene.add(ground);
+
+                // Grid lines
+                const gridHelper = new THREE.GridHelper(100, 20, 0x00d4ff, 0x004466);
+                gridHelper.material.transparent = true;
+                gridHelper.material.opacity = 0.3;
+                this.scene.add(gridHelper);
+
+                // Cada zona es un centro de datos digital que almacena información
+                const buildingTypes = [
+                    { color: 0x00d4ff, name: 'Centro de Datos Norte', height: [8, 15] },
+                    { color: 0x4ecdc4, name: 'Centro de Datos Sur', height: [10, 20] },
+                    { color: 0xff6b35, name: 'Réplica de Datos', height: [6, 12] },
+                    { color: 0xa55eea, name: 'Núcleo de Almacenamiento', height: [15, 25] },
+                    { color: 0xff4757, name: 'Archivo Histórico', height: [5, 10] }
+                ];
+
+                // Create buildings in zones
+                for (let zone = 0; zone < 5; zone++) {
+                    const zoneX = (zone % 3 - 1) * 25;
+                    const zoneZ = Math.floor(zone / 3) * 25 - 12.5;
+                    const buildingType = buildingTypes[zone];
+
+                    for (let i = 0; i < 5; i++) {
+                        const building = this.createBuilding(
+                            zoneX + (Math.random() - 0.5) * 20,
+                            zoneZ + (Math.random() - 0.5) * 20,
+                            buildingType
+                        );
+                        this.buildings.push(building);
+                        this.scene.add(building);
+                    }
+                }
+
+                // Central tower (AI Core)
+                const centralTower = this.createCentralTower();
+                this.scene.add(centralTower);
+
+                this.distributeSavedMemory();
+            }
+
+            createBuilding(x, z, type) {
+                const height = Math.random() * (type.height[1] - type.height[0]) + type.height[0];
+                const width = Math.random() * 3 + 2;
+                const depth = Math.random() * 3 + 2;
+
+                const geometry = new THREE.BoxGeometry(width, height, depth);
+                const material = new THREE.MeshLambertMaterial({ 
+                    color: type.color,
+                    transparent: true,
+                    opacity: 0.9
+                });
+
+                const building = new THREE.Mesh(geometry, material);
+                building.position.set(x, height / 2, z);
+                building.castShadow = true;
+                building.receiveShadow = true;
+
+                // Add glow effect
+                const glowGeometry = new THREE.BoxGeometry(width * 1.1, height * 1.1, depth * 1.1);
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: type.color,
+                    transparent: true,
+                    opacity: 0.1
+                });
+                const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+                building.add(glow);
+
+                // Paneles de servidores, LEDs de estado y antena de datos
+                const lights = this.addDataCenterDetails(building, width, height, depth, type.color);
+                const id = this.buildings.length;
+
+                building.userData = {
+                    id: id,
+                    type: type.name,
+                    name: type.name + ' #' + (id + 1),
+                    originalY: height / 2,
+                    lights: lights,
+                    records: (this.savedDataCenters[id] || []).slice(-DATA_CAPACITY)
+                };
+                return building;
+            }
+
+            addDataCenterDetails(building, width, height, depth, color) {
+                const lights = [];
+                const panelHeight = height * 0.7;
+                const panelWidth = Math.min(width * 0.7, 2.2);
+
+                // Paneles de datos en cada fachada
+                [
+                    { x: 0, z: depth / 2 + 0.06, rotation: 0 },
+                    { x: 0, z: -depth / 2 - 0.06, rotation: Math.PI },
+                    { x: width / 2 + 0.06, z: 0, rotation: Math.PI / 2 },
+                    { x: -width / 2 - 0.06, z: 0, rotation: -Math.PI / 2 }
+                ].forEach((face) => {
+                    const panel = new THREE.Mesh(
+                        new THREE.PlaneGeometry(panelWidth, panelHeight),
+                        new THREE.MeshBasicMaterial({
+                            color: color,
+                            transparent: true,
+                            opacity: 0.55
+                        })
+                    );
+                    panel.position.set(face.x, 0, face.z);
+                    panel.rotation.y = face.rotation;
+                    building.add(panel);
+                    lights.push(panel);
+                });
+
+                // LEDs de actividad de almacenamiento
+                const ledGeometry = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+                for (let i = 0; i < 6; i++) {
+                    const led = new THREE.Mesh(ledGeometry, new THREE.MeshBasicMaterial({
+                        color: 0x7ee7ff,
+                        transparent: true,
+                        opacity: 0.8
+                    }));
+                    led.position.set(
+                        (Math.random() - 0.5) * width * 0.8,
+                        (Math.random() - 0.5) * height * 0.7,
+                        depth / 2 + 0.14
+                    );
+                    building.add(led);
+                    lights.push(led);
+                }
+
+                // Antena de transmisión de datos en la azotea
+                const antenna = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6),
+                    new THREE.MeshBasicMaterial({ color: color })
+                );
+                antenna.position.y = height / 2 + 0.8;
+                building.add(antenna);
+
+                const beacon = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: color })
+                );
+                beacon.position.y = height / 2 + 1.6;
+                building.add(beacon);
+
+                return lights;
+            }
+
+            createCentralTower() {
+                const geometry = new THREE.CylinderGeometry(3, 5, 30, 8);
+                const material = new THREE.MeshLambertMaterial({
+                    color: 0x00d4ff,
+                    transparent: true,
+                    opacity: 0.9,
+                    emissive: 0x002244,
+                    emissiveIntensity: 0.3
+                });
+
+                const tower = new THREE.Mesh(geometry, material);
+                tower.position.set(0, 15, 0);
+                tower.castShadow = true;
+
+                // Add rotating ring
+                const ringGeometry = new THREE.TorusGeometry(4, 0.5, 8, 16);
+                const ringMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x00d4ff,
+                    emissive: 0x00d4ff,
+                    emissiveIntensity: 0.5
+                });
+                const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                ring.position.y = 10;
+                tower.add(ring);
+
+                tower.userData = { 
+                    isCore: true,
+                    ring: ring
+                };
+
+                return tower;
+            }
+
+            createRobots() {
+                ROBOT_TYPES.forEach((config, index) => {
+                    const saved = this.savedBots[config.id] || {};
+                    const robot = this.createRobot(config, saved, index);
+                    this.robots.push(robot);
+                    this.scene.add(robot);
+                });
+                this.buildRobotDock();
+            }
+
+            createRobot(config, saved, index) {
+                const group = new THREE.Group();
+                const accent = config.color;
+
+                // Body
+                const body = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.35, 0.35, 1.1, 10),
+                    new THREE.MeshLambertMaterial({ color: 0xe8f6ff })
+                );
+                body.castShadow = true;
+                group.add(body);
+
+                // Head with the robot's colour
+                const head = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.3, 12, 12),
+                    new THREE.MeshLambertMaterial({
+                        color: accent,
+                        emissive: accent,
+                        emissiveIntensity: 0.25
+                    })
+                );
+                head.position.y = 0.95;
+                group.add(head);
+
+                // Arms
+                [-0.45, 0.45].forEach((x) => {
+                    const arm = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.08, 0.08, 0.6, 6),
+                        new THREE.MeshLambertMaterial({ color: accent })
+                    );
+                    arm.position.set(x, 0.15, 0);
+                    group.add(arm);
+                });
+
+                // Selection ring
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.2, 0.06, 8, 32),
+                    new THREE.MeshBasicMaterial({ color: accent })
+                );
+                ring.rotation.x = -Math.PI / 2;
+                ring.position.y = 0.05;
+                ring.visible = false;
+                group.add(ring);
+
+                // Invisible pick volume: easier to click the small robot
+                const pick = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.6, 8, 8),
+                    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+                );
+                pick.position.y = 0.5;
+                group.add(pick);
+
+                group.position.set(config.home[0], 0.6, config.home[1]);
+
+                group.userData = {
+                    botId: config.id,
+                    name: config.name,
+                    role: config.role,
+                    accent: accent,
+                    task: config.task,
+                    xp: saved.xp || 0,
+                    level: saved.level || 1,
+                    tasks: saved.tasks || 0,
+                    memory: Array.isArray(saved.memory) ? saved.memory.slice(-20) : [],
+                    speed: 5 + index * 0.4,
+                    target: null,
+                    working: false,
+                    workTimer: 0,
+                    head: head,
+                    ring: ring,
+                    bobOffset: index * 0.9
+                };
+
+                this.pickTarget(group);
+                return group;
+            }
+
+            pickTarget(robot) {
+                const d = robot.userData;
+                d.target = new THREE.Vector3(
+                    (Math.random() - 0.5) * 60,
+                    0,
+                    (Math.random() - 0.5) * 60
+                );
+                d.working = false;
+                d.workTimer = 0;
+            }
+
+            updateRobots(delta) {
+                const now = Date.now();
+                this.robots.forEach((robot) => {
+                    const d = robot.userData;
+
+                    if (d.working) {
+                        d.workTimer -= delta;
+                        robot.position.y = 0.6 + Math.sin(now * 0.008 + d.bobOffset) * 0.08;
+                        d.head.material.emissiveIntensity = 0.6 + Math.sin(now * 0.01) * 0.3;
+                        if (d.workTimer <= 0) {
+                            this.completeTask(robot);
+                        }
+                        return;
+                    }
+
+                    robot.position.y = 0.6;
+                    d.head.material.emissiveIntensity = 0.25;
+
+                    if (!d.target) {
+                        this.pickTarget(robot);
+                        return;
+                    }
+
+                    const dx = d.target.x - robot.position.x;
+                    const dz = d.target.z - robot.position.z;
+                    const dist = Math.sqrt(dx * dx + dz * dz);
+
+                    if (dist < 0.4) {
+                        d.working = true;
+                        d.workTimer = 1.5 + Math.random() * 2;
+                        return;
+                    }
+
+                    const step = Math.min(dist, d.speed * delta);
+                    robot.position.x += (dx / dist) * step;
+                    robot.position.z += (dz / dist) * step;
+                    robot.rotation.y = Math.atan2(dx, dz);
+                });
+            }
+
+            completeTask(robot) {
+                const d = robot.userData;
+                d.tasks += 1;
+                const gained = 10 + Math.floor(Math.random() * 11);
+                d.xp += gained;
+                const zone = CITY_ZONES[Math.floor(Math.random() * CITY_ZONES.length)];
+                const record = `Tarea ${d.tasks}: ${d.task.toLowerCase()} en ${zone} (+${gained} XP)`;
+                d.memory.push(record);
+
+                const needed = d.level * 100;
+                if (d.xp >= needed) {
+                    d.xp -= needed;
+                    d.level += 1;
+                    d.memory.push(`Subió a nivel ${d.level}: mejoró su eficiencia en ${zone}`);
+                }
+                if (d.memory.length > 20) {
+                    d.memory = d.memory.slice(-20);
+                }
+
+                this.storeRecord(record, robot);
+
+                this.saveState();
+                this.updateStats();
+                this.buildRobotDock();
+                if (this.focusedBot === robot) {
+                    this.updateRobotPanel();
+                }
+                this.pickTarget(robot);
+            }
+
+            storeRecord(record, robot) {
+                if (this.buildings.length === 0) {
+                    return;
+                }
+                // El registro se guarda en el centro de datos más cercano al robot
+                let center = this.buildings[0];
+                let nearest = Infinity;
+                this.buildings.forEach((building) => {
+                    const dx = building.position.x - robot.position.x;
+                    const dz = building.position.z - robot.position.z;
+                    const distance = dx * dx + dz * dz;
+                    if (distance < nearest) {
+                        nearest = distance;
+                        center = building;
+                    }
+                });
+                center.userData.records.push(record);
+                if (center.userData.records.length > DATA_CAPACITY) {
+                    center.userData.records.shift();
+                }
+                if (this.focusedData === center) {
+                    this.updateDataPanel();
+                }
+            }
+
+            setupLighting() {
+                // Ambient light
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.3);
+                this.scene.add(ambientLight);
+
+                // Main directional light
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(20, 30, 20);
+                directionalLight.castShadow = true;
+                directionalLight.shadow.mapSize.width = 2048;
+                directionalLight.shadow.mapSize.height = 2048;
+                this.scene.add(directionalLight);
+
+                // Accent lights
+                const blueLight = new THREE.PointLight(0x00d4ff, 1, 50);
+                blueLight.position.set(-20, 15, -20);
+                this.scene.add(blueLight);
+
+                const orangeLight = new THREE.PointLight(0xff6b35, 1, 50);
+                orangeLight.position.set(20, 15, -20);
+                this.scene.add(orangeLight);
+            }
+
+            setupControls() {
+                const zoomSlider = document.getElementById('zoom-slider');
+                const rotationSlider = document.getElementById('rotation-slider');
+                const viewToggle = document.getElementById('view-toggle');
+                const resetBtn = document.getElementById('reset-btn');
+
+                zoomSlider.addEventListener('input', (e) => {
+                    const zoom = parseFloat(e.target.value);
+                    if (this.focusedBot) {
+                        this.focusDistance = zoom * 1.4 + 2;
+                    } else {
+                        this.camera.position.setLength(zoom * 10);
+                    }
+                });
+
+                rotationSlider.addEventListener('input', (e) => {
+                    this.clearFocus();
+                    const angle = parseFloat(e.target.value) * Math.PI / 180;
+                    const radius = this.camera.position.length();
+                    this.camera.position.x = Math.cos(angle) * radius * 0.7;
+                    this.camera.position.z = Math.sin(angle) * radius * 0.7;
+                    this.lookAtPoint.set(0, 0, 0);
+                    this.camera.lookAt(this.lookAtPoint);
+                });
+
+                viewToggle.addEventListener('click', () => {
+                    this.clearFocus();
+                    if (this.currentView === 'aerial') {
+                        // Street view
+                        this.camera.position.set(5, 3, 10);
+                        this.lookAtPoint.set(0, 2, 0);
+                        this.camera.lookAt(this.lookAtPoint);
+                        viewToggle.textContent = 'Vista Aérea';
+                        this.currentView = 'street';
+                    } else {
+                        // Aerial view
+                        this.camera.position.set(30, 25, 30);
+                        this.lookAtPoint.set(0, 0, 0);
+                        this.camera.lookAt(this.lookAtPoint);
+                        viewToggle.textContent = 'Vista Calle';
+                        this.currentView = 'aerial';
+                    }
+                });
+
+                resetBtn.addEventListener('click', () => {
+                    this.clearFocus();
+                    this.camera.position.set(30, 25, 30);
+                    this.lookAtPoint.set(0, 0, 0);
+                    this.camera.lookAt(this.lookAtPoint);
+                    zoomSlider.value = 5;
+                    rotationSlider.value = 45;
+                    viewToggle.textContent = 'Vista Calle';
+                    this.currentView = 'aerial';
+                });
+            }
+
+            setupRobotInteraction() {
+                const canvas = this.renderer.domElement;
+
+                canvas.addEventListener('pointerdown', (event) => {
+                    const rect = canvas.getBoundingClientRect();
+                    this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                    this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                    this.raycaster.setFromCamera(this.pointer, this.camera);
+
+                    const hits = this.raycaster.intersectObjects(this.robots, true);
+                    if (hits.length > 0) {
+                        let node = hits[0].object;
+                        while (node && !node.userData.botId) {
+                            node = node.parent;
+                        }
+                        if (node) {
+                            this.focusRobot(node.userData.botId);
+                            return;
+                        }
+                    }
+
+                    const centerHits = this.raycaster.intersectObjects(this.buildings, true);
+                    if (centerHits.length > 0) {
+                        let node = centerHits[0].object;
+                        while (node && node.userData.id === undefined) {
+                            node = node.parent;
+                        }
+                        if (node) {
+                            this.focusDataCenter(node);
+                        }
+                    }
+                });
+
+                document.getElementById('robot-panel-close').addEventListener('click', () => this.clearFocus());
+                document.getElementById('data-panel-close').addEventListener('click', () => this.clearFocus());
+                document.getElementById('rp-next').addEventListener('click', () => {
+                    const index = this.robots.indexOf(this.focusedBot);
+                    const next = this.robots[(index + 1) % this.robots.length];
+                    this.focusRobot(next.userData.botId);
+                });
+            }
+
+            buildRobotDock() {
+                const dock = document.getElementById('robot-dock');
+                const labelLayer = document.getElementById('robot-labels');
+                if (!dock || !labelLayer) {
+                    return;
+                }
+
+                dock.innerHTML = '';
+                this.robots.forEach((robot) => {
+                    const d = robot.userData;
+                    const hex = '#' + d.accent.toString(16).padStart(6, '0');
+
+                    const button = document.createElement('button');
+                    button.className = 'robot-dock-item' + (this.focusedBot === robot ? ' active' : '');
+                    button.innerHTML =
+                        '<span class="robot-dot" style="background:' + hex + '"></span>' +
+                        '<span class="robot-dock-name">' + d.name + '</span>' +
+                        '<span class="robot-dock-level">Nv ' + d.level + '</span>';
+                    button.addEventListener('click', () => this.focusRobot(d.botId));
+                    dock.appendChild(button);
+
+                    let label = this.labels[d.botId];
+                    if (!label) {
+                        label = document.createElement('div');
+                        label.className = 'robot-label';
+                        labelLayer.appendChild(label);
+                        this.labels[d.botId] = label;
+                    }
+                    label.textContent = d.name + ' · Nv ' + d.level;
+                    label.style.borderColor = hex;
+                });
+            }
+
+            focusRobot(botId) {
+                const robot = this.robots.find((r) => r.userData.botId === botId);
+                if (!robot) {
+                    return;
+                }
+                if (this.focusedBot) {
+                    this.focusedBot.userData.ring.visible = false;
+                }
+                this.focusedBot = robot;
+                robot.userData.ring.visible = true;
+                this.focusedData = null;
+                document.getElementById('data-panel').hidden = true;
+                this.focusDistance = 8;
+                document.getElementById('robot-panel').hidden = false;
+                this.updateRobotPanel();
+                this.buildRobotDock();
+            }
+
+            clearFocus() {
+                if (this.focusedBot) {
+                    this.focusedBot.userData.ring.visible = false;
+                }
+                this.focusedBot = null;
+                this.focusedData = null;
+                document.getElementById('robot-panel').hidden = true;
+                document.getElementById('data-panel').hidden = true;
+                this.buildRobotDock();
+            }
+
+            updateRobotPanel() {
+                const robot = this.focusedBot;
+                if (!robot) {
+                    return;
+                }
+
+                const d = robot.userData;
+                const hex = '#' + d.accent.toString(16).padStart(6, '0');
+                const needed = d.level * 100;
+                const percent = Math.min(100, Math.round((d.xp / needed) * 100));
+
+                document.getElementById('rp-role').textContent = d.role;
+                const name = document.getElementById('rp-name');
+                name.textContent = d.name;
+                name.style.color = hex;
+                document.getElementById('rp-status').textContent = d.working
+                    ? 'Trabajando: ' + d.task.toLowerCase()
+                    : 'Desplazándose a su próxima tarea';
+                document.getElementById('rp-level').textContent = d.level;
+                document.getElementById('rp-tasks').textContent = d.tasks;
+                document.getElementById('rp-xp').textContent = percent + '%';
+
+                const fill = document.getElementById('rp-xpfill');
+                fill.style.width = percent + '%';
+                fill.style.background = hex;
+
+                const list = document.getElementById('rp-memory');
+                list.innerHTML = '';
+                const entries = d.memory.slice(-5).reverse();
+                if (entries.length === 0) {
+                    const li = document.createElement('li');
+                    li.textContent = 'Sin aprendizajes todavía. Dale tiempo para trabajar.';
+                    list.appendChild(li);
+                } else {
+                    entries.forEach((entry) => {
+                        const li = document.createElement('li');
+                        li.textContent = entry;
+                        list.appendChild(li);
+                    });
+                }
+            }
+
+            focusDataCenter(building) {
+                this.clearFocus();
+                this.focusedData = building;
+                document.getElementById('data-panel').hidden = false;
+                this.updateDataPanel();
+            }
+
+            updateDataPanel() {
+                const building = this.focusedData;
+                if (!building) {
+                    return;
+                }
+
+                const d = building.userData;
+                const name = document.getElementById('dp-name');
+                name.textContent = d.name;
+                name.style.color = '#00d4ff';
+                document.getElementById('dp-status').textContent =
+                    'Almacena la información que generan los robots';
+                document.getElementById('dp-records').textContent = d.records.length;
+                document.getElementById('dp-capacity').textContent =
+                    d.records.length + ' / ' + DATA_CAPACITY;
+                document.getElementById('dp-state').textContent = 'En línea';
+
+                const list = document.getElementById('dp-memory');
+                list.innerHTML = '';
+                const entries = d.records.slice(-5).reverse();
+                if (entries.length === 0) {
+                    const li = document.createElement('li');
+                    li.textContent = 'Sin registros todavía. Los robots guardarán aquí su información.';
+                    list.appendChild(li);
+                } else {
+                    entries.forEach((entry) => {
+                        const li = document.createElement('li');
+                        li.textContent = entry;
+                        list.appendChild(li);
+                    });
+                }
+            }
+
+            updateLabels() {
+                const width = this.renderer.domElement.clientWidth;
+                const height = this.renderer.domElement.clientHeight;
+                const v = new THREE.Vector3();
+
+                this.robots.forEach((robot) => {
+                    const label = this.labels[robot.userData.botId];
+                    if (!label) {
+                        return;
+                    }
+                    robot.getWorldPosition(v);
+                    v.y += 2.1;
+                    v.project(this.camera);
+
+                    if (v.z > 1) {
+                        label.style.display = 'none';
+                        return;
+                    }
+                    label.style.display = 'block';
+                    label.style.transform =
+                        'translate(-50%, -100%) translate(' +
+                        ((v.x * 0.5 + 0.5) * width) + 'px, ' +
+                        ((-v.y * 0.5 + 0.5) * height) + 'px)';
+                });
+            }
+
+            loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    return parsed || {};
+                } catch (error) {
+                    return {};
+                }
+            }
+
+            saveState() {
+                try {
+                    const bots = {};
+                    this.robots.forEach((robot) => {
+                        const d = robot.userData;
+                        bots[d.botId] = {
+                            xp: d.xp,
+                            level: d.level,
+                            tasks: d.tasks,
+                            memory: d.memory
+                        };
+                    });
+                    const dataCenters = {};
+                    this.buildings.forEach((building) => {
+                        dataCenters[building.userData.id] = building.userData.records;
+                    });
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        bots: bots,
+                        dataCenters: dataCenters,
+                        efficiency: this.getEfficiency(),
+                        savedAt: new Date().toISOString()
+                    }));
+                } catch (error) {
+                    // Almacenamiento no disponible: la ciudad sigue funcionando en memoria
+                }
+            }
+
+            distributeSavedMemory() {
+                if (Object.keys(this.savedDataCenters).length > 0 || this.buildings.length === 0) {
+                    return;
+                }
+                let cursor = 0;
+                Object.values(this.savedBots).forEach((bot) => {
+                    (bot.memory || []).forEach((entry) => {
+                        const building = this.buildings[cursor % this.buildings.length];
+                        building.userData.records.push(entry);
+                        if (building.userData.records.length > DATA_CAPACITY) {
+                            building.userData.records.shift();
+                        }
+                        cursor += 1;
+                    });
+                });
+            }
+
+            getEfficiency() {
+                if (this.robots.length === 0) {
+                    return 0;
+                }
+                const totalTasks = this.robots.reduce((sum, r) => sum + r.userData.tasks, 0);
+                const avgLevel = this.robots.reduce((sum, r) => sum + r.userData.level, 0) / this.robots.length;
+                return Math.min(99.9, Math.round((85 + avgLevel * 1.5 + Math.min(10, totalTasks / 20)) * 10) / 10);
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                const delta = Math.min(this.clock.getDelta(), 0.1);
+
+                // Animate data centers (floating effect + storage activity)
+                this.buildings.forEach((building, index) => {
+                    if (building.userData.type) {
+                        const time = Date.now() * 0.001;
+                        building.position.y = building.userData.originalY + 
+                            Math.sin(time + index * 0.5) * 0.2;
+
+                        (building.userData.lights || []).forEach((light, lightIndex) => {
+                            light.material.opacity = 0.45 + Math.sin(time * 2 + index + lightIndex) * 0.3;
+                        });
+                    }
+                });
+
+                // Animate central tower ring
+                this.scene.traverse((child) => {
+                    if (child.userData.isCore && child.userData.ring) {
+                        child.userData.ring.rotation.y += 0.02;
+                    }
+                });
+
+                // Robots: trabajar, aprender y moverse por la ciudad
+                this.updateRobots(delta);
+
+                // Camera focus on the selected robot
+                if (this.focusedBot) {
+                    const worldPos = new THREE.Vector3();
+                    this.focusedBot.getWorldPosition(worldPos);
+                    const direction = new THREE.Vector3(0.6, 0.5, 0.6).normalize().multiplyScalar(this.focusDistance);
+                    this.cameraGoal = worldPos.clone().add(direction);
+                    this.lookGoal.copy(worldPos).add(new THREE.Vector3(0, 1, 0));
+                }
+
+                if (this.cameraGoal) {
+                    const t = 1 - Math.pow(0.001, delta);
+                    this.camera.position.lerp(this.cameraGoal, t);
+                    this.lookAtPoint.lerp(this.lookGoal, t);
+                    this.camera.lookAt(this.lookAtPoint);
+                    if (!this.focusedBot && this.camera.position.distanceTo(this.cameraGoal) < 0.1) {
+                        this.cameraGoal = null;
+                    }
+                }
+
+                // Keep the panel in sync while a robot works
+                if (this.focusedBot && Date.now() - this.lastPanelUpdate > 500) {
+                    this.updateRobotPanel();
+                    this.lastPanelUpdate = Date.now();
+                }
+
+                // Floating names follow their robot
+                this.updateLabels();
+
+                // Auto-rotate the city only when no robot is focused
+                if (!this.focusedBot) {
+                    this.scene.rotation.y += 0.001;
+                }
+
+                this.renderer.render(this.scene, this.camera);
+            }
+
+            updateStats() {
+                document.getElementById('building-count').textContent = this.buildings.length;
+                document.getElementById('robot-count').textContent = this.robots.length;
+
+                const stored = this.buildings.reduce((sum, b) => sum + b.userData.records.length, 0);
+                document.getElementById('data-count').textContent = stored;
+
+                const avgLevel = this.robots.length
+                    ? this.robots.reduce((sum, r) => sum + r.userData.level, 0) / this.robots.length
+                    : 0;
+                document.getElementById('avg-level').textContent = avgLevel.toFixed(1);
+                document.getElementById('efficiency').textContent = this.getEfficiency() + '%';
+            }
+        }
+
+        // Initialize the 3D city viewer
+        const cityViewer = new CityViewer3D();
+
+        // Update stats periodically
+        setInterval(() => {
+            cityViewer.updateStats();
+        }, 5000);
+    </script>
+</body>
+</html>

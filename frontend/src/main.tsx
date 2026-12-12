@@ -2,6 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
+import './styles/landing.css'
+import './styles/hero-tech.css'
 
 // Ocultar pantalla de carga después de que React se monte
 setTimeout(() => {
